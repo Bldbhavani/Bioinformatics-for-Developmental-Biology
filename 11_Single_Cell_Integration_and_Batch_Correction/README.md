@@ -1,0 +1,1 @@
+Integration of single-cell datasets, identification and correction of batch effects, and evaluation of data integration using methods such as Harmony, Seurat CCA, RPCA, ComBat, and mutual nearest neighbours. 
