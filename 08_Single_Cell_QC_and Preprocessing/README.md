@@ -1,0 +1,1 @@
+Quality control and preprocessing of single-cell sequencing data, including quality metrics, cell and gene filtering, ambient RNA correction, doublet detection, normalisation, and data transformation. 
