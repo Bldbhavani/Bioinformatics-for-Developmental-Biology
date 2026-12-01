@@ -1,0 +1,1495 @@
+
+# 06. Data Visualisation in R
+
+## 1. Learning Objectives
+
+By the end of this chapter, you should be able to:
+
+- Understand the importance of data visualisation in biological research.
+- Create basic plots using base R.
+- Create histograms and density plots.
+- Generate bar plots and boxplots.
+- Create scatterplots and line plots.
+- Customise plot titles, axes and labels.
+- Understand the introduction to the `ggplot2` package.
+- Create different visualisations using `ggplot2`.
+- Save plots in different file formats.
+- Interpret common biological data visualisations.
+
+---
+
+## 2. Introduction to Data Visualisation
+
+Data visualisation is the process of representing data graphically.
+
+Biological datasets can contain thousands of measurements. Examining every value individually can make it difficult to recognise patterns.
+
+Visualisation helps researchers:
+
+- Identify differences between experimental groups.
+- Examine gene-expression distributions.
+- Identify unusually high or low measurements.
+- Explore relationships between variables.
+- Detect potential outliers.
+- Communicate research findings.
+
+### 2.1 Common Visualisations in Bioinformatics
+
+| Plot type | Purpose | Biological application |
+|---|---|---|
+| Histogram | Examine data distribution | Gene-expression distribution |
+| Density plot | Visualise distribution shape | Compare expression distributions |
+| Bar plot | Compare categories or summaries | Mean expression across groups |
+| Boxplot | Compare distributions | Control versus treated samples |
+| Violin plot | Examine distributions | Single-cell gene expression |
+| Scatterplot | Examine relationships | Expression of two genes |
+| Line plot | Show changes across an ordered variable | Developmental time-course expression |
+| Heatmap | Display patterns in a matrix | Gene-expression profiles |
+
+---
+
+## 3. Preparing a Practice Dataset
+
+We will create a small dataset to practise visualisation.
+
+### 3.1 Create a Gene-Expression Dataset
+
+```r
+gene_data <- data.frame(
+    gene = c(
+        "LAMA3",
+        "POSTN",
+        "HHEX",
+        "LHX1",
+        "FZD5",
+        "LEFTY2",
+        "WNT3A",
+        "NODAL"
+    ),
+    control = c(
+        100, 200, 50, 300,
+        80, 120, 90, 150
+    ),
+    treated = c(
+        150, 250, 70, 400,
+        120, 180, 110, 200
+    )
+)
+
+print(gene_data)
+```
+
+### 3.2 Create a Vector of Expression Values
+
+```r
+expression_values <- c(
+    10, 15, 20, 25, 30,
+    35, 40, 45, 50, 60,
+    65, 70, 75, 80, 90
+)
+```
+
+### 3.3 Inspect the Dataset
+
+```r
+head(gene_data)
+
+str(gene_data)
+
+summary(gene_data)
+```
+
+These artificial values are for practising visualisation and do not represent experimental results.
+
+---
+
+## 4. Introduction to Base R Plotting
+
+R provides built-in plotting functions. These functions are available without installing additional packages.
+
+### 4.1 Create a Basic Plot
+
+Use the `plot()` function.
+
+```r
+plot(expression_values)
+```
+
+This creates a plot showing the values against their positions in the vector.
+
+### 4.2 Add a Plot Title
+
+```r
+plot(
+    expression_values,
+    main = "Gene Expression Values"
+)
+```
+
+### 4.3 Add Axis Labels
+
+```r
+plot(
+    expression_values,
+    main = "Gene Expression Values",
+    xlab = "Observation",
+    ylab = "Expression"
+)
+```
+
+### 4.4 Change the Plot Type
+
+The `type` argument controls how observations are displayed.
+
+Common options:
+
+| Type | Description |
+|---|---|
+| `"p"` | Points |
+| `"l"` | Lines |
+| `"b"` | Points and lines |
+| `"o"` | Overlapping points and lines |
+| `"h"` | Vertical lines |
+| `"s"` | Step function |
+
+Example:
+
+```r
+plot(
+    expression_values,
+    type = "b",
+    main = "Gene Expression",
+    xlab = "Observation",
+    ylab = "Expression"
+)
+```
+
+### 4.5 Change Point Symbols
+
+Use `pch` to change point symbols.
+
+```r
+plot(
+    expression_values,
+    pch = 16,
+    main = "Gene Expression",
+    xlab = "Observation",
+    ylab = "Expression"
+)
+```
+
+### 4.6 Change Point Size
+
+Use `cex` to control the relative size of points.
+
+```r
+plot(
+    expression_values,
+    pch = 16,
+    cex = 1.5
+)
+```
+
+### 4.7 Add a Regression Line
+
+```r
+x <- 1:10
+
+y <- c(5, 8, 9, 12, 15, 17, 20, 22, 25, 28)
+
+plot(
+    x,
+    y,
+    main = "Relationship Between Two Variables",
+    xlab = "Variable X",
+    ylab = "Variable Y"
+)
+
+model <- lm(y ~ x)
+
+abline(model)
+```
+
+The `lm()` function fits a linear model.
+
+The `abline()` function adds the fitted line to the existing plot.
+
+---
+
+## 5. Histograms
+
+A histogram displays the distribution of numerical values.
+
+It groups measurements into intervals called bins.
+
+Histograms help identify:
+
+- The spread of measurements.
+- The shape of a distribution.
+- Possible skewness.
+- Concentrations of observations.
+- Potential unusual values.
+
+### 5.1 Create a Basic Histogram
+
+Use:
+
+```r
+hist(expression_values)
+```
+
+### 5.2 Add a Title and Axis Labels
+
+```r
+hist(
+    expression_values,
+    main = "Distribution of Expression Values",
+    xlab = "Expression",
+    ylab = "Frequency"
+)
+```
+
+### 5.3 Change the Number of Bins
+
+Use the `breaks` argument.
+
+```r
+hist(
+    expression_values,
+    breaks = 5,
+    main = "Expression Distribution",
+    xlab = "Expression"
+)
+```
+
+The number of bins affects how the distribution appears.
+
+Different bin choices may reveal or hide patterns, so choose them thoughtfully.
+
+### 5.4 Display Density Instead of Frequency
+
+```r
+hist(
+    expression_values,
+    probability = TRUE,
+    main = "Expression Distribution",
+    xlab = "Expression"
+)
+```
+
+The y-axis now represents probability density rather than frequency.
+
+---
+
+## 6. Density Plots
+
+A density plot provides a smoothed representation of a numerical distribution.
+
+It is useful for comparing distributions between groups.
+
+### 6.1 Create a Density Plot
+
+```r
+density_values <- density(expression_values)
+
+plot(
+    density_values,
+    main = "Expression Density",
+    xlab = "Expression",
+    ylab = "Density"
+)
+```
+
+### 6.2 Compare Two Distributions
+
+```r
+control <- c(10, 15, 20, 25, 30, 35, 40)
+
+treated <- c(20, 25, 30, 35, 40, 45, 50)
+
+plot(
+    density(control),
+    main = "Control and Treated Distributions",
+    xlab = "Expression",
+    ylim = c(0, 0.06)
+)
+
+lines(
+    density(treated),
+    lty = 2
+)
+
+legend(
+    "topright",
+    legend = c("Control", "Treated"),
+    lty = c(1, 2)
+)
+```
+
+The plot allows visual comparison of the two distributions.
+
+**Important:** A density plot is a smoothed estimate. Its appearance depends partly on the bandwidth used to estimate the density.
+
+---
+
+## 7. Bar Plots
+
+A bar plot displays values for different categories.
+
+For example, it can show the average expression of a gene across experimental conditions.
+
+### 7.1 Create a Basic Bar Plot
+
+```r
+expression <- c(100, 150, 200, 250)
+
+names(expression) <- c(
+    "Sample_01",
+    "Sample_02",
+    "Sample_03",
+    "Sample_04"
+)
+
+barplot(expression)
+```
+
+### 7.2 Add Titles and Axis Labels
+
+```r
+barplot(
+    expression,
+    main = "Expression Across Samples",
+    xlab = "Samples",
+    ylab = "Expression"
+)
+```
+
+### 7.3 Create a Bar Plot of Mean Expression
+
+```r
+mean_expression <- c(
+    mean(gene_data$control),
+    mean(gene_data$treated)
+)
+
+names(mean_expression) <- c(
+    "Control",
+    "Treated"
+)
+
+barplot(
+    mean_expression,
+    main = "Mean Expression by Condition",
+    xlab = "Condition",
+    ylab = "Mean Expression"
+)
+```
+
+**Important:** Bar plots showing only group means do not display the variation between biological replicates. For many biological comparisons, boxplots or individual data points are more informative.
+
+---
+
+## 8. Boxplots
+
+A boxplot summarises the distribution of numerical data.
+
+It displays:
+
+- Median.
+- Lower quartile.
+- Upper quartile.
+- Interquartile range.
+- Potential outlying observations.
+
+Boxplots are widely used to compare experimental groups.
+
+### 8.1 Create a Basic Boxplot
+
+```r
+boxplot(expression_values)
+```
+
+### 8.2 Add Labels
+
+```r
+boxplot(
+    expression_values,
+    main = "Expression Distribution",
+    ylab = "Expression"
+)
+```
+
+### 8.3 Compare Control and Treated Groups
+
+```r
+control <- c(100, 120, 110, 130, 115)
+
+treated <- c(150, 170, 160, 180, 165)
+
+boxplot(
+    control,
+    treated,
+    names = c("Control", "Treated"),
+    main = "Expression Comparison",
+    ylab = "Expression"
+)
+```
+
+### 8.4 Create a Boxplot from a Data Frame
+
+```r
+sample_data <- data.frame(
+    condition = c(
+        rep("Control", 5),
+        rep("Treated", 5)
+    ),
+    expression = c(
+        100, 120, 110, 130, 115,
+        150, 170, 160, 180, 165
+    )
+)
+
+boxplot(
+    expression ~ condition,
+    data = sample_data,
+    main = "Expression by Condition",
+    xlab = "Condition",
+    ylab = "Expression"
+)
+```
+
+The formula `expression ~ condition` means that expression is plotted according to condition.
+
+---
+
+## 9. Scatterplots
+
+A scatterplot displays the relationship between two numerical variables.
+
+Each point represents one observation.
+
+In biological research, scatterplots can be used to explore:
+
+- Expression of two genes.
+- Gene expression against cell number.
+- Gene expression against developmental time.
+- Relationships between experimental measurements.
+
+### 9.1 Create a Scatterplot
+
+```r
+gene_A <- c(10, 20, 30, 40, 50)
+
+gene_B <- c(15, 25, 35, 45, 60)
+
+plot(
+    gene_A,
+    gene_B,
+    main = "Expression of Two Genes",
+    xlab = "Gene A Expression",
+    ylab = "Gene B Expression"
+)
+```
+
+### 9.2 Add a Regression Line
+
+```r
+model <- lm(gene_B ~ gene_A)
+
+plot(
+    gene_A,
+    gene_B,
+    main = "Relationship Between Gene A and Gene B",
+    xlab = "Gene A Expression",
+    ylab = "Gene B Expression"
+)
+
+abline(model)
+```
+
+### 9.3 Calculate Correlation
+
+Use `cor()`.
+
+```r
+cor(gene_A, gene_B)
+```
+
+This calculates the Pearson correlation coefficient by default.
+
+### 9.4 Calculate Different Correlation Types
+
+Pearson correlation:
+
+```r
+cor(
+    gene_A,
+    gene_B,
+    method = "pearson"
+)
+```
+
+Spearman correlation:
+
+```r
+cor(
+    gene_A,
+    gene_B,
+    method = "spearman"
+)
+```
+
+Kendall correlation:
+
+```r
+cor(
+    gene_A,
+    gene_B,
+    method = "kendall"
+)
+```
+
+Correlation measures the strength and direction of association.
+
+**Important:** Correlation does not establish causation. The appropriate correlation method depends on the data and the scientific question.
+
+---
+
+## 10. Line Plots
+
+Line plots are useful when observations have a meaningful order, such as developmental time or experimental progression.
+
+### 10.1 Create a Line Plot
+
+```r
+developmental_time <- c(0, 2, 4, 6, 8)
+
+gene_expression <- c(10, 20, 35, 50, 70)
+
+plot(
+    developmental_time,
+    gene_expression,
+    type = "l",
+    main = "Gene Expression During Development",
+    xlab = "Developmental Time",
+    ylab = "Expression"
+)
+```
+
+### 10.2 Display Points and Lines
+
+```r
+plot(
+    developmental_time,
+    gene_expression,
+    type = "b",
+    main = "Developmental Gene Expression",
+    xlab = "Time",
+    ylab = "Expression"
+)
+```
+
+### 10.3 Add Multiple Gene Expression Profiles
+
+```r
+time <- c(0, 2, 4, 6, 8)
+
+gene_A <- c(10, 20, 30, 40, 50)
+
+gene_B <- c(15, 25, 20, 35, 45)
+
+plot(
+    time,
+    gene_A,
+    type = "b",
+    ylim = c(0, 60),
+    xlab = "Developmental Time",
+    ylab = "Expression",
+    main = "Gene Expression Profiles"
+)
+
+lines(
+    time,
+    gene_B,
+    type = "b",
+    lty = 2
+)
+
+legend(
+    "topleft",
+    legend = c("Gene A", "Gene B"),
+    lty = c(1, 2)
+)
+```
+
+**Important:** The example represents an ordered time course. Do not connect unrelated categorical observations with lines simply because they appear in a particular row order.
+
+---
+
+## 11. Customising Base R Plots
+
+R provides several arguments for improving plot readability.
+
+### 11.1 Add a Main Title
+
+```r
+plot(
+    expression_values,
+    main = "Gene Expression"
+)
+```
+
+### 11.2 Add Axis Labels
+
+```r
+plot(
+    expression_values,
+    xlab = "Sample",
+    ylab = "Expression"
+)
+```
+
+### 11.3 Change Text Size
+
+Use `cex`.
+
+```r
+plot(
+    expression_values,
+    cex = 1.5,
+    cex.main = 1.5,
+    cex.lab = 1.2
+)
+```
+
+### 11.4 Add a Grid
+
+```r
+plot(expression_values)
+
+grid()
+```
+
+### 11.5 Add Text to a Plot
+
+```r
+plot(expression_values)
+
+text(
+    x = 5,
+    y = 50,
+    labels = "Example"
+)
+```
+
+### 11.6 Add a Legend
+
+```r
+plot(
+    control,
+    type = "l",
+    ylim = c(0, 200),
+    xlab = "Observation",
+    ylab = "Expression"
+)
+
+lines(
+    treated,
+    type = "l",
+    lty = 2
+)
+
+legend(
+    "topleft",
+    legend = c("Control", "Treated"),
+    lty = c(1, 2)
+)
+```
+
+---
+
+## 12. Introduction to ggplot2
+
+`ggplot2` is a widely used R package for creating data visualisations.
+
+It follows the Grammar of Graphics.
+
+This means that plots are built by combining different components.
+
+The main components include:
+
+- Data.
+- Aesthetic mappings.
+- Geometric objects.
+- Scales.
+- Labels.
+- Themes.
+
+### 12.1 Install ggplot2
+
+```r
+install.packages("ggplot2")
+```
+
+### 12.2 Load the Package
+
+```r
+library(ggplot2)
+```
+
+### 12.3 Basic ggplot2 Structure
+
+```r
+ggplot(
+    data = dataset,
+    aes(x = variable_x, y = variable_y)
+) +
+    geom_point()
+```
+
+Understanding the components:
+
+| Component | Purpose |
+|---|---|
+| `ggplot()` | Initialises the plot |
+| `data` | Specifies the dataset |
+| `aes()` | Defines aesthetic mappings |
+| `geom_point()` | Creates points |
+| `geom_bar()` | Creates bars |
+| `geom_boxplot()` | Creates boxplots |
+| `labs()` | Adds labels |
+| `theme()` | Controls plot appearance |
+
+---
+
+## 13. Creating Plots Using ggplot2
+
+We will use a sample dataset.
+
+### 13.1 Prepare the Dataset
+
+```r
+library(ggplot2)
+
+sample_data <- data.frame(
+    sample = paste0("S", 1:10),
+    condition = rep(
+        c("Control", "Treated"),
+        each = 5
+    ),
+    expression = c(
+        100, 110, 120, 115, 105,
+        150, 160, 170, 180, 165
+    )
+)
+
+print(sample_data)
+```
+
+### 13.2 Create a Scatterplot
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = sample,
+        y = expression
+    )
+) +
+    geom_point()
+```
+
+### 13.3 Add Labels and a Title
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = sample,
+        y = expression
+    )
+) +
+    geom_point() +
+    labs(
+        title = "Gene Expression Across Samples",
+        x = "Sample",
+        y = "Expression"
+    )
+```
+
+### 13.4 Create a Boxplot
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression
+    )
+) +
+    geom_boxplot()
+```
+
+### 13.5 Add Individual Data Points
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression
+    )
+) +
+    geom_boxplot() +
+    geom_jitter(
+        width = 0.1,
+        height = 0
+    )
+```
+
+This displays individual observations alongside the boxplots.
+
+### 13.6 Create a Violin Plot
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression
+    )
+) +
+    geom_violin()
+```
+
+A violin plot displays a smoothed representation of the distribution.
+
+### 13.7 Create a Histogram
+
+```r
+ggplot(
+    sample_data,
+    aes(x = expression)
+) +
+    geom_histogram(
+        bins = 5
+    )
+```
+
+### 13.8 Create a Density Plot
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = expression,
+        fill = condition
+    )
+) +
+    geom_density(
+        alpha = 0.4
+    )
+```
+
+### 13.9 Create a Bar Plot
+
+First calculate mean expression:
+
+```r
+mean_data <- aggregate(
+    expression ~ condition,
+    data = sample_data,
+    FUN = mean
+)
+```
+
+Create the bar plot:
+
+```r
+ggplot(
+    mean_data,
+    aes(
+        x = condition,
+        y = expression
+    )
+) +
+    geom_col()
+```
+
+`geom_col()` uses the numerical values supplied in the dataset.
+
+**Important:** `geom_bar()` counts observations by default, whereas `geom_col()` displays supplied values.
+
+### 13.10 Create a Scatterplot with a Regression Line
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = seq_along(expression),
+        y = expression
+    )
+) +
+    geom_point() +
+    geom_smooth(
+        method = "lm",
+        se = TRUE
+    ) +
+    labs(
+        title = "Expression Trend",
+        x = "Observation",
+        y = "Expression"
+    )
+```
+
+This fits a linear trend across the observations. It is a demonstration of plotting, not evidence that sample order is a meaningful biological predictor.
+
+---
+
+## 14. Customising ggplot2 Visualisations
+
+### 14.1 Add a Title and Axis Labels
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression
+    )
+) +
+    geom_boxplot() +
+    labs(
+        title = "Expression Comparison",
+        x = "Experimental Condition",
+        y = "Gene Expression"
+    )
+```
+
+### 14.2 Map Colour to a Group
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression,
+        colour = condition
+    )
+) +
+    geom_point(
+        position = position_jitter(width = 0.1)
+    )
+```
+
+### 14.3 Map Fill to a Group
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression,
+        fill = condition
+    )
+) +
+    geom_boxplot()
+```
+
+### 14.4 Change the Theme
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression
+    )
+) +
+    geom_boxplot() +
+    theme_classic()
+```
+
+Other common themes:
+
+```r
+theme_minimal()
+
+theme_bw()
+
+theme_light()
+
+theme_void()
+```
+
+### 14.5 Rotate Axis Text
+
+```r
+ggplot(
+    sample_data,
+    aes(
+        x = sample,
+        y = expression
+    )
+) +
+    geom_point() +
+    theme(
+        axis.text.x = element_text(
+            angle = 45,
+            hjust = 1
+        )
+    )
+```
+
+This is useful when sample names are long.
+
+---
+
+## 15. Saving Plots
+
+Plots can be saved in different file formats.
+
+Common formats include:
+
+- PNG.
+- PDF.
+- JPEG.
+- SVG.
+
+### 15.1 Save a ggplot2 Plot Using ggsave()
+
+Create a plot:
+
+```r
+expression_plot <- ggplot(
+    sample_data,
+    aes(
+        x = condition,
+        y = expression
+    )
+) +
+    geom_boxplot() +
+    geom_jitter(
+        width = 0.1,
+        height = 0
+    ) +
+    labs(
+        title = "Expression Comparison",
+        x = "Condition",
+        y = "Expression"
+    )
+```
+
+Save as PNG:
+
+```r
+ggsave(
+    filename = "expression_plot.png",
+    plot = expression_plot,
+    width = 7,
+    height = 5,
+    units = "in",
+    dpi = 300
+)
+```
+
+Save as PDF:
+
+```r
+ggsave(
+    filename = "expression_plot.pdf",
+    plot = expression_plot,
+    width = 7,
+    height = 5
+)
+```
+
+### 15.2 Save a Base R Plot
+
+```r
+png(
+    "base_r_plot.png",
+    width = 1200,
+    height = 900,
+    res = 150
+)
+
+hist(
+    expression_values,
+    main = "Expression Distribution",
+    xlab = "Expression"
+)
+
+dev.off()
+```
+
+The `dev.off()` function closes the graphics device and completes the file.
+
+### 15.3 Check Whether the File Was Created
+
+```r
+file.exists("expression_plot.png")
+
+list.files()
+```
+
+---
+
+## 16. Practical Exercise: Visualising Gene-Expression Data
+
+This exercise combines data preparation and visualisation.
+
+### 16.1 Create a Dataset
+
+```r
+gene_expression <- data.frame(
+    gene = rep(
+        c("LAMA3", "POSTN", "HHEX"),
+        each = 6
+    ),
+    condition = rep(
+        rep(c("Control", "Treated"), each = 3),
+        times = 3
+    ),
+    expression = c(
+        100, 110, 120,
+        150, 160, 170,
+
+        200, 210, 190,
+        250, 260, 240,
+
+        50, 55, 45,
+        70, 75, 65
+    )
+)
+
+print(gene_expression)
+```
+
+### 16.2 Inspect the Dataset
+
+```r
+str(gene_expression)
+
+summary(gene_expression)
+```
+
+### 16.3 Convert Variables into Factors
+
+```r
+gene_expression$gene <- factor(
+    gene_expression$gene
+)
+
+gene_expression$condition <- factor(
+    gene_expression$condition,
+    levels = c("Control", "Treated")
+)
+```
+
+### 16.4 Create a Boxplot for Each Gene
+
+```r
+ggplot(
+    gene_expression,
+    aes(
+        x = condition,
+        y = expression,
+        fill = condition
+    )
+) +
+    geom_boxplot() +
+    geom_jitter(
+        width = 0.1,
+        height = 0
+    ) +
+    facet_wrap(~ gene) +
+    labs(
+        title = "Gene Expression Across Conditions",
+        x = "Condition",
+        y = "Expression"
+    ) +
+    theme_classic()
+```
+
+`facet_wrap()` creates separate panels for different genes.
+
+### 16.5 Calculate Mean Expression
+
+```r
+mean_expression <- aggregate(
+    expression ~ gene + condition,
+    data = gene_expression,
+    FUN = mean
+)
+
+print(mean_expression)
+```
+
+### 16.6 Visualise Mean Expression
+
+```r
+ggplot(
+    mean_expression,
+    aes(
+        x = gene,
+        y = expression,
+        fill = condition
+    )
+) +
+    geom_col(
+        position = "dodge"
+    ) +
+    labs(
+        title = "Mean Gene Expression",
+        x = "Gene",
+        y = "Mean Expression"
+    ) +
+    theme_classic()
+```
+
+### 16.7 Save the Plot
+
+```r
+ggsave(
+    "gene_expression_comparison.png",
+    width = 8,
+    height = 5,
+    dpi = 300
+)
+```
+
+The values in this exercise are artificial and are intended only for practising visualisation.
+
+---
+
+## 17. Introduction to Heatmaps
+
+A heatmap represents numerical values using colour intensity.
+
+Heatmaps are particularly useful for displaying gene-expression patterns across multiple samples.
+
+For example:
+
+- Rows can represent genes.
+- Columns can represent samples.
+- Colours can represent expression levels.
+
+### 17.1 Create an Expression Matrix
+
+```r
+expression_matrix <- matrix(
+    c(
+        10, 20, 30, 40,
+        50, 60, 70, 80,
+        15, 25, 35, 45,
+        55, 65, 75, 85
+    ),
+    nrow = 4,
+    byrow = TRUE
+)
+
+rownames(expression_matrix) <- c(
+    "LAMA3",
+    "POSTN",
+    "HHEX",
+    "LHX1"
+)
+
+colnames(expression_matrix) <- c(
+    "Control_01",
+    "Control_02",
+    "Treated_01",
+    "Treated_02"
+)
+```
+
+### 17.2 Create a Basic Heatmap
+
+Base R provides the `heatmap()` function.
+
+```r
+heatmap(
+    expression_matrix,
+    main = "Gene Expression Heatmap"
+)
+```
+
+### 17.3 Understand Heatmap Clustering
+
+The base R `heatmap()` function performs hierarchical clustering by default.
+
+Clustering can be disabled:
+
+```r
+heatmap(
+    expression_matrix,
+    Rowv = NA,
+    Colv = NA,
+    main = "Gene Expression Heatmap"
+)
+```
+
+### 17.4 Important Considerations
+
+Before generating a biological heatmap:
+
+- Check the data matrix dimensions.
+- Confirm gene and sample identifiers.
+- Consider whether normalisation is required.
+- Consider whether log transformation is appropriate.
+- Consider scaling genes when comparing relative expression patterns.
+- Understand the clustering method and distance metric.
+
+**Important:** A heatmap's colours depend on the values supplied and the scaling method. Always document whether the plot displays raw counts, normalised expression, log-transformed values or scaled values.
+
+---
+
+## 18. Common Errors and Troubleshooting
+
+### 18.1 Object Not Found
+
+Example:
+
+```text
+Error: object 'expression_values' not found
+```
+
+Check whether the object was created:
+
+```r
+ls()
+```
+
+Recreate the object if necessary.
+
+### 18.2 Package Not Installed
+
+Example:
+
+```text
+Error in library(ggplot2):
+there is no package called 'ggplot2'
+```
+
+Install:
+
+```r
+install.packages("ggplot2")
+```
+
+Load:
+
+```r
+library(ggplot2)
+```
+
+### 18.3 Incorrect Column Name
+
+Check:
+
+```r
+colnames(gene_data)
+```
+
+R is case-sensitive, so `Expression` and `expression` are different names.
+
+### 18.4 Non-Numerical Values in a Plot
+
+Some plotting functions require numerical variables.
+
+Check:
+
+```r
+str(gene_data)
+
+class(gene_data$control)
+```
+
+Convert only when appropriate:
+
+```r
+gene_data$control <- as.numeric(
+    as.character(gene_data$control)
+)
+```
+
+Check for missing values created during conversion:
+
+```r
+sum(is.na(gene_data$control))
+```
+
+Do not convert categorical identifiers into numerical measurements simply to make a plot work.
+
+### 18.5 Plot Not Appearing
+
+In RStudio:
+
+- Check the Plots panel.
+- Check whether the graphics device is open.
+- Run the plotting command again.
+- If a file device was opened manually, ensure `dev.off()` was called.
+
+### 18.6 Plot Saved in the Wrong Directory
+
+Check:
+
+```r
+getwd()
+```
+
+Use a complete or relative file path when saving the plot.
+
+---
+
+## 19. Best Practices
+
+1. Choose a plot that matches the biological question.
+2. Label axes clearly.
+3. Include appropriate measurement units.
+4. Use informative plot titles.
+5. Check data types before plotting.
+6. Inspect missing values and potential outliers.
+7. Display individual observations when sample sizes are small.
+8. Avoid interpreting group means without considering variation.
+9. Use appropriate transformations for highly skewed data when scientifically justified.
+10. Clearly document normalisation and scaling methods.
+11. Avoid misleading axis limits.
+12. Use consistent visualisation conventions across related figures.
+13. Save publication-quality plots at appropriate resolution.
+14. Preserve the code used to generate each figure.
+15. Do not interpret visual differences as statistical significance without appropriate statistical analysis.
+
+---
+
+## 20. Key Takeaways
+
+- Data visualisation helps identify patterns and communicate biological findings.
+- `plot()` creates basic plots.
+- `hist()` creates histograms.
+- `density()` estimates distributions.
+- `barplot()` creates bar plots.
+- `boxplot()` compares distributions.
+- `plot()` can create scatterplots and line plots.
+- `cor()` calculates correlation coefficients.
+- `ggplot2` provides a flexible visualisation framework.
+- `geom_point()` creates scatterplots.
+- `geom_histogram()` creates histograms.
+- `geom_boxplot()` creates boxplots.
+- `geom_violin()` creates violin plots.
+- `geom_col()` displays supplied numerical values as bars.
+- `facet_wrap()` creates multiple panels.
+- `ggsave()` saves ggplot2 figures.
+- `heatmap()` visualises numerical matrices.
+
+---
+
+## 21. References and Further Reading
+
+1. R Graphics Documentation: https://cran.r-project.org/doc/manuals/r-release/R-intro.html
+2. ggplot2 Documentation: https://ggplot2.tidyverse.org/
+3. R for Data Science: https://r4ds.hadley.nz/
+4. R Graph Gallery: https://r-graph-gallery.com/
+5. Bioconductor: https://bioconductor.org/
+6. R Project: https://www.r-project.org/
