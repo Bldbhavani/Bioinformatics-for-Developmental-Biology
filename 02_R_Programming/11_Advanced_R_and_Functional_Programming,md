@@ -1,0 +1,1170 @@
+
+# 11. Advanced R Programming and Functional Programming
+
+## 1. Learning objectives
+
+By the end of this chapter, you should be able to:
+
+- Understand the difference between basic and advanced R programming.
+- Write and use custom functions.
+- Understand function arguments and return values.
+- Use conditional statements and loops effectively.
+- Apply the `apply()` family of functions.
+- Understand functional programming concepts.
+- Use `lapply()`, `sapply()`, `vapply()` and `mapply()`.
+- Use `purrr` for functional programming.
+- Handle errors and missing values in functions.
+- Write reusable code for biological data analysis.
+
+---
+
+## 2. Introduction to advanced R programming
+
+In basic R programming, we commonly perform operations directly on vectors, matrices, data frames and other objects.
+
+For example:
+
+```r
+gene_expression <- c(10, 20, 30, 40, 50)
+
+mean(gene_expression)
+```
+
+As an analysis becomes more complex, repeating the same commands for different genes, samples or datasets becomes inefficient.
+
+Advanced R programming introduces methods for writing reusable and efficient code.
+
+For example, instead of calculating the mean expression of several genes separately, we can create a function that performs the calculation automatically.
+
+This is particularly useful in bioinformatics because datasets may contain thousands of genes and hundreds of samples.
+
+---
+
+## 3. Writing custom functions
+
+A function is a reusable block of code designed to perform a particular task.
+
+R provides many built-in functions, such as:
+
+- `mean()`
+- `sum()`
+- `median()`
+- `sd()`
+- `length()`
+- `summary()`
+
+We can also create our own functions.
+
+### 3.1 Basic function structure
+
+The general syntax is:
+
+```r
+function_name <- function(arguments) {
+
+  # Code to perform the task
+
+  return(result)
+
+}
+```
+
+### 3.2 Creating a simple function
+
+```r
+calculate_mean <- function(x) {
+
+  result <- mean(x)
+
+  return(result)
+
+}
+```
+
+Use the function:
+
+```r
+gene_expression <- c(10, 20, 30, 40, 50)
+
+calculate_mean(gene_expression)
+```
+
+Output:
+
+```text
+[1] 30
+```
+
+### 3.3 Understanding the function
+
+- `calculate_mean` is the function name.
+- `function()` defines a new function.
+- `x` is the input argument.
+- `mean(x)` calculates the mean.
+- `return(result)` returns the calculated value.
+
+### 3.4 Creating a function with multiple arguments
+
+```r
+calculate_difference <- function(control, treated) {
+
+  difference <- treated - control
+
+  return(difference)
+
+}
+```
+
+Use the function:
+
+```r
+calculate_difference(
+  control = 100,
+  treated = 150
+)
+```
+
+Output:
+
+```text
+[1] 50
+```
+
+This function calculates the difference between treated and control expression values.
+
+---
+
+## 4. Function arguments and default values
+
+Arguments allow functions to receive different inputs.
+
+A function can also have default argument values.
+
+Example:
+
+```r
+calculate_expression <- function(
+  x,
+  method = "mean"
+) {
+
+  if (method == "mean") {
+
+    result <- mean(x, na.rm = TRUE)
+
+  } else if (method == "median") {
+
+    result <- median(x, na.rm = TRUE)
+
+  } else {
+
+    stop("Unsupported method")
+
+  }
+
+  return(result)
+
+}
+```
+
+Use the function:
+
+```r
+expression <- c(10, 20, 30, 40, 50)
+
+calculate_expression(expression)
+```
+
+By default, the function calculates the mean.
+
+Calculate the median:
+
+```r
+calculate_expression(
+  expression,
+  method = "median"
+)
+```
+
+### Why are default arguments useful?
+
+They allow a function to work with a standard setting while still giving the user the option to change it.
+
+---
+
+## 5. Conditional statements inside functions
+
+Conditional statements allow R to perform different operations depending on a condition.
+
+The main conditional statements are:
+
+- `if`
+- `else if`
+- `else`
+
+Example:
+
+```r
+classify_expression <- function(x) {
+
+  if (x < 10) {
+
+    result <- "Low expression"
+
+  } else if (x < 100) {
+
+    result <- "Moderate expression"
+
+  } else {
+
+    result <- "High expression"
+
+  }
+
+  return(result)
+
+}
+```
+
+Test the function:
+
+```r
+classify_expression(5)
+
+classify_expression(50)
+
+classify_expression(150)
+```
+
+Expected output:
+
+```text
+[1] "Low expression"
+
+[1] "Moderate expression"
+
+[1] "High expression"
+```
+
+**Note:** These expression categories are illustrative. They are not universal biological thresholds.
+
+---
+
+## 6. Loops in R
+
+Loops allow R to repeat an operation multiple times.
+
+They are useful when an operation needs to be performed on several genes, samples or files.
+
+### 6.1 The for loop
+
+A `for` loop repeats code for each element in a sequence.
+
+Syntax:
+
+```r
+for (variable in sequence) {
+
+  # Operations to repeat
+
+}
+```
+
+Example:
+
+```r
+genes <- c(
+  "LAMA3",
+  "LDHA",
+  "TP53",
+  "MYC"
+)
+
+for (gene in genes) {
+
+  print(gene)
+
+}
+```
+
+Expected output:
+
+```text
+[1] "LAMA3"
+
+[1] "LDHA"
+
+[1] "TP53"
+
+[1] "MYC"
+```
+
+### 6.2 Performing calculations using a loop
+
+```r
+gene_expression <- c(10, 20, 30, 40, 50)
+
+for (value in gene_expression) {
+
+  print(value * 2)
+
+}
+```
+
+This multiplies every expression value by two.
+
+### 6.3 The while loop
+
+A `while` loop continues running as long as a condition remains TRUE.
+
+Example:
+
+```r
+counter <- 1
+
+while (counter <= 5) {
+
+  print(counter)
+
+  counter <- counter + 1
+
+}
+```
+
+Expected output:
+
+```text
+[1] 1
+
+[1] 2
+
+[1] 3
+
+[1] 4
+
+[1] 5
+```
+
+**Important:** Always ensure that the condition in a `while` loop eventually becomes FALSE. Otherwise, the loop may continue indefinitely.
+
+---
+
+## 7. Understanding the apply family of functions
+
+R provides several functions for applying operations to data structures.
+
+These functions can reduce the need to write repetitive loops.
+
+The main functions include:
+
+| Function | Purpose |
+|---|---|
+| `apply()` | Applies a function across rows or columns of an array or matrix |
+| `lapply()` | Applies a function to each element of a list and returns a list |
+| `sapply()` | Simplifies the result of `lapply()` when possible |
+| `vapply()` | Applies a function and checks the expected output type |
+| `mapply()` | Applies a function to multiple inputs in parallel |
+| `tapply()` | Applies a function to groups defined by a factor |
+
+---
+
+## 8. Using apply()
+
+The `apply()` function operates on the margins of a matrix or array.
+
+Its syntax is:
+
+```r
+apply(X, MARGIN, FUN)
+```
+
+Where:
+
+- `X` is the matrix or array.
+- `MARGIN = 1` applies the function to rows.
+- `MARGIN = 2` applies the function to columns.
+- `FUN` is the function to apply.
+
+### 8.1 Create a gene expression matrix
+
+```r
+expression_matrix <- matrix(
+
+  c(
+    10, 20, 30,
+    15, 25, 35,
+    20, 30, 40
+  ),
+
+  nrow = 3,
+
+  byrow = TRUE
+)
+
+rownames(expression_matrix) <- c(
+  "Gene_A",
+  "Gene_B",
+  "Gene_C"
+)
+
+colnames(expression_matrix) <- c(
+  "Sample_1",
+  "Sample_2",
+  "Sample_3"
+)
+
+expression_matrix
+```
+
+### 8.2 Calculate the mean expression of each gene
+
+```r
+apply(
+  expression_matrix,
+  MARGIN = 1,
+  FUN = mean
+)
+```
+
+Each row represents a gene.
+
+Therefore, `MARGIN = 1` calculates the mean across samples for each gene.
+
+### 8.3 Calculate the mean expression of each sample
+
+```r
+apply(
+  expression_matrix,
+  MARGIN = 2,
+  FUN = mean
+)
+```
+
+Each column represents a sample.
+
+Therefore, `MARGIN = 2` calculates the mean across genes for each sample.
+
+---
+
+## 9. Using lapply()
+
+The `lapply()` function applies a function to every element of a list.
+
+It always returns a list.
+
+Syntax:
+
+```r
+lapply(X, FUN)
+```
+
+Example:
+
+```r
+gene_lists <- list(
+
+  Group_1 = c(10, 20, 30),
+
+  Group_2 = c(15, 25, 35),
+
+  Group_3 = c(20, 30, 40)
+
+)
+```
+
+Calculate the mean of each group:
+
+```r
+lapply(
+  gene_lists,
+  mean
+)
+```
+
+The result is a list containing the mean of each group.
+
+### Why is lapply() useful?
+
+It is particularly useful when different datasets are stored as elements of a list.
+
+For example, several gene expression datasets can be processed using the same function.
+
+---
+
+## 10. Using sapply()
+
+The `sapply()` function is similar to `lapply()`.
+
+However, it attempts to simplify the result into a vector or matrix when possible.
+
+Example:
+
+```r
+sapply(
+  gene_lists,
+  mean
+)
+```
+
+This may return a named numeric vector rather than a list.
+
+### Difference between lapply() and sapply()
+
+```r
+result_list <- lapply(
+  gene_lists,
+  mean
+)
+
+result_vector <- sapply(
+  gene_lists,
+  mean
+)
+```
+
+Check the output structures:
+
+```r
+class(result_list)
+
+class(result_vector)
+```
+
+**Important:** `sapply()` attempts to simplify its output. The resulting structure may vary depending on the function's output.
+
+Use `lapply()` when you specifically want a list.
+
+---
+
+## 11. Using vapply()
+
+The `vapply()` function is similar to `sapply()` but requires you to specify the expected output type.
+
+This makes it more predictable.
+
+Syntax:
+
+```r
+vapply(X, FUN, FUN.VALUE)
+```
+
+Example:
+
+```r
+gene_means <- vapply(
+
+  gene_lists,
+
+  mean,
+
+  FUN.VALUE = numeric(1)
+
+)
+```
+
+Here:
+
+- `gene_lists` contains the input datasets.
+- `mean` is the function applied.
+- `numeric(1)` indicates that each result should be one numeric value.
+
+### Why use vapply()?
+
+It is useful when the expected output structure is known.
+
+If the function returns an unexpected type or length, R produces an error instead of silently simplifying the result differently.
+
+---
+
+## 12. Using mapply()
+
+The `mapply()` function applies a function to multiple inputs simultaneously.
+
+Example:
+
+```r
+calculate_difference <- function(control, treated) {
+
+  treated - control
+
+}
+```
+
+Create two vectors:
+
+```r
+control <- c(100, 150, 200)
+
+treated <- c(120, 180, 250)
+```
+
+Apply the function:
+
+```r
+mapply(
+  calculate_difference,
+  control,
+  treated
+)
+```
+
+Expected output:
+
+```text
+[1] 20 30 50
+```
+
+This calculates the difference between corresponding elements of the two vectors.
+
+---
+
+## 13. Using tapply()
+
+The `tapply()` function applies a function to groups defined by a factor.
+
+It is useful for summarising measurements according to experimental conditions.
+
+Example:
+
+```r
+expression <- c(
+  10, 20, 30,
+  40, 50, 60
+)
+
+condition <- factor(c(
+  "Control",
+  "Control",
+  "Control",
+  "Treated",
+  "Treated",
+  "Treated"
+))
+```
+
+Calculate the mean expression for each condition:
+
+```r
+tapply(
+  expression,
+  condition,
+  mean
+)
+```
+
+This calculates separate means for the control and treated groups.
+
+---
+
+## 14. Functional programming with purrr
+
+The `purrr` package is part of the tidyverse.
+
+It provides tools for applying functions to lists and vectors.
+
+Install it:
+
+```r
+install.packages("purrr")
+```
+
+Load it:
+
+```r
+library(purrr)
+```
+
+### 14.1 Using map()
+
+The `map()` function applies a function to each element of an input and returns a list.
+
+Example:
+
+```r
+gene_lists <- list(
+
+  Group_1 = c(10, 20, 30),
+
+  Group_2 = c(15, 25, 35),
+
+  Group_3 = c(20, 30, 40)
+
+)
+```
+
+Calculate group means:
+
+```r
+map(
+  gene_lists,
+  mean
+)
+```
+
+### 14.2 Using map_dbl()
+
+`map_dbl()` returns a numeric vector.
+
+```r
+map_dbl(
+  gene_lists,
+  mean
+)
+```
+
+Other useful map functions include:
+
+| Function | Expected output |
+|---|---|
+| `map()` | List |
+| `map_chr()` | Character vector |
+| `map_lgl()` | Logical vector |
+| `map_int()` | Integer vector |
+| `map_dbl()` | Numeric vector |
+
+### 14.3 Using map with an anonymous function
+
+An anonymous function is a function created without assigning it a permanent name.
+
+Example:
+
+```r
+map_dbl(
+  gene_lists,
+  function(x) mean(x)
+)
+```
+
+The same operation can be written using a formula shorthand:
+
+```r
+map_dbl(
+  gene_lists,
+  ~ mean(.x)
+)
+```
+
+Here, `.x` represents the current element being processed.
+
+---
+
+## 15. Applying functions to biological datasets
+
+Consider a dataset containing expression measurements for several genes.
+
+```r
+gene_data <- data.frame(
+
+  Gene = c(
+    "LAMA3",
+    "LDHA",
+    "TP53",
+    "MYC"
+  ),
+
+  Control = c(
+    20, 30, 40, 50
+  ),
+
+  Treated = c(
+    30, 45, 35, 70
+  )
+
+)
+```
+
+### 15.1 Calculate expression differences
+
+```r
+gene_data$Difference <- with(
+  gene_data,
+  Treated - Control
+)
+```
+
+### 15.2 Calculate fold change
+
+```r
+gene_data$Fold_Change <- with(
+  gene_data,
+  Treated / Control
+)
+```
+
+### 15.3 Calculate log2 fold change
+
+```r
+gene_data$Log2_Fold_Change <- with(
+  gene_data,
+  log2(Treated / Control)
+)
+```
+
+### 15.4 Inspect the results
+
+```r
+gene_data
+```
+
+**Biological interpretation:**
+
+- Positive log2 fold change indicates higher expression in the treated group.
+- Negative log2 fold change indicates lower expression in the treated group.
+- Zero indicates equal expression between the two values.
+
+These calculations are illustrative. Real RNA-seq differential expression analysis should use an appropriate statistical model and normalised analysis workflow rather than simply dividing raw counts.
+
+---
+
+## 16. Handling missing values inside functions
+
+Biological datasets may contain missing values represented by `NA`.
+
+Example:
+
+```r
+expression <- c(
+  10, 20, NA, 40, 50
+)
+```
+
+Calculating the mean without handling missing values:
+
+```r
+mean(expression)
+```
+
+This returns `NA`.
+
+To ignore missing values:
+
+```r
+mean(
+  expression,
+  na.rm = TRUE
+)
+```
+
+### 16.1 Create a function that handles missing values
+
+```r
+calculate_mean <- function(x) {
+
+  mean(
+    x,
+    na.rm = TRUE
+  )
+
+}
+```
+
+Use it:
+
+```r
+calculate_mean(expression)
+```
+
+### 16.2 Check for missing values
+
+```r
+anyNA(expression)
+```
+
+Count missing values:
+
+```r
+sum(is.na(expression))
+```
+
+**Important:** Removing missing values is not always appropriate. First investigate why values are missing and whether their absence has biological or technical significance.
+
+---
+
+## 17. Error handling in functions
+
+A function should provide useful feedback when it receives invalid input.
+
+R provides:
+
+- `stop()` to generate an error.
+- `warning()` to generate a warning.
+- `message()` to display an informational message.
+- `tryCatch()` to handle errors.
+
+### 17.1 Using stop()
+
+```r
+calculate_mean <- function(x) {
+
+  if (!is.numeric(x)) {
+
+    stop("Input must be numeric")
+
+  }
+
+  return(mean(x, na.rm = TRUE))
+
+}
+```
+
+Test it:
+
+```r
+calculate_mean(
+  c(10, 20, 30)
+)
+```
+
+Try invalid input:
+
+```r
+calculate_mean(
+  c("A", "B", "C")
+)
+```
+
+R returns an error explaining that the input must be numeric.
+
+### 17.2 Using warning()
+
+```r
+check_expression <- function(x) {
+
+  if (any(x < 0, na.rm = TRUE)) {
+
+    warning("Negative expression values detected")
+
+  }
+
+  return(x)
+
+}
+```
+
+A warning informs the user that something may require investigation, but the function can continue.
+
+### 17.3 Using tryCatch()
+
+```r
+result <- tryCatch(
+
+  {
+
+    log(-1)
+
+  },
+
+  warning = function(w) {
+
+    message("A warning occurred")
+
+    return(NA_real_)
+
+  },
+
+  error = function(e) {
+
+    message("An error occurred")
+
+    return(NA_real_)
+
+  }
+
+)
+```
+
+`tryCatch()` allows an analysis to respond to certain errors or warnings instead of immediately stopping.
+
+Use error handling carefully. Do not silently replace important failed results with `NA` without recording what happened.
+
+---
+
+## 18. Practical exercise: Process multiple gene expression groups
+
+In this exercise, create several datasets and apply the same analysis function to each one.
+
+### Step 1. Create the datasets
+
+```r
+expression_groups <- list(
+
+  Control_1 = c(10, 20, 30, 40),
+
+  Control_2 = c(15, 25, 35, 45),
+
+  Treated_1 = c(20, 30, 40, 50),
+
+  Treated_2 = c(25, 35, 45, 55)
+
+)
+```
+
+### Step 2. Calculate the mean of each group
+
+```r
+group_means <- sapply(
+  expression_groups,
+  mean
+)
+
+group_means
+```
+
+### Step 3. Calculate the standard deviation
+
+```r
+group_sd <- sapply(
+  expression_groups,
+  sd
+)
+
+group_sd
+```
+
+### Step 4. Create a summary table
+
+```r
+summary_table <- data.frame(
+
+  Group = names(expression_groups),
+
+  Mean = as.numeric(group_means),
+
+  Standard_Deviation = as.numeric(group_sd)
+
+)
+
+summary_table
+```
+
+### Step 5. Create a reusable summary function
+
+```r
+summarise_expression <- function(x) {
+
+  result <- c(
+
+    Mean = mean(x),
+
+    Median = median(x),
+
+    SD = sd(x),
+
+    Minimum = min(x),
+
+    Maximum = max(x)
+
+  )
+
+  return(result)
+
+}
+```
+
+### Step 6. Apply the function to all groups
+
+```r
+group_summary <- lapply(
+  expression_groups,
+  summarise_expression
+)
+
+group_summary
+```
+
+### Step 7. Convert the results into a data frame
+
+```r
+summary_results <- as.data.frame(
+  do.call(
+    rbind,
+    group_summary
+  )
+)
+
+summary_results$Group <- rownames(
+  summary_results
+)
+
+rownames(summary_results) <- NULL
+
+summary_results
+```
+
+### Step 8. Save the results
+
+```r
+write.csv(
+  summary_results,
+  "gene_expression_group_summary.csv",
+  row.names = FALSE
+)
+```
+
+You have now applied one reusable function to multiple biological datasets.
+
+---
+
+## 19. Common mistakes and troubleshooting
+
+| Problem | Possible reason | Solution |
+|---|---|---|
+| Function not found | Function was not defined or script was not sourced | Define the function before using it |
+| Incorrect output | Incorrect function logic | Test the function using small examples |
+| Unexpected list output | `lapply()` returns a list | Use `sapply()` or an appropriate `map_*()` function if simplification is required |
+| Unexpected output type | `sapply()` simplified the result differently | Use `vapply()` with an expected output type |
+| Loop never stops | Condition in a while loop never becomes FALSE | Update the loop variable or condition |
+| Mean returns NA | Input contains missing values | Investigate missing values and use `na.rm = TRUE` when appropriate |
+| Function produces an error | Invalid input or incorrect argument | Check input type, dimensions and function arguments |
+| Different output across datasets | Input structures differ | Inspect each dataset before applying the function |
+
+---
+
+## 20. Best practices for advanced R programming
+
+1. Write functions for operations that are repeated.
+2. Give functions descriptive names.
+3. Use meaningful argument names.
+4. Define default values when appropriate.
+5. Validate function inputs.
+6. Return clearly defined outputs.
+7. Use loops when they make the workflow easier to understand.
+8. Use `apply()` and related functions where appropriate.
+9. Use `vapply()` when a predictable output type is important.
+10. Use `purrr` for consistent functional programming workflows.
+11. Handle missing values deliberately.
+12. Investigate errors and warnings.
+13. Test functions using small datasets before applying them to large datasets.
+14. Document what each custom function does.
+15. Avoid unnecessary complexity when a simple R command is sufficient.
+
+---
+
+## 21. Key takeaways
+
+- Custom functions make R code reusable.
+- Function arguments allow the same function to process different inputs.
+- Conditional statements allow functions to make decisions.
+- Loops repeat operations across genes, samples or files.
+- `apply()` operates across matrix or array margins.
+- `lapply()` returns lists.
+- `sapply()` attempts to simplify results.
+- `vapply()` checks the expected output type.
+- `mapply()` applies functions to multiple inputs.
+- `tapply()` performs grouped calculations.
+- `purrr::map()` provides functional programming tools.
+- Error handling makes functions more reliable.
+- Reusable functions are valuable when processing large biological datasets.
+
+---
+
+## 22. Useful documentation and references
+
+- R Functions: https://stat.ethz.ch/R-manual/R-devel/library/base/html/function.html
+- R Apply Functions: https://stat.ethz.ch/R-manual/R-devel/library/base/html/apply.html
+- R Control Flow: https://stat.ethz.ch/R-manual/R-devel/library/base/html/Control.html
+- purrr documentation: https://purrr.tidyverse.org/
+- Advanced R by Hadley Wickham: https://adv-r.hadley.nz/
+- R documentation: https://www.r-project.org/
+
+---
