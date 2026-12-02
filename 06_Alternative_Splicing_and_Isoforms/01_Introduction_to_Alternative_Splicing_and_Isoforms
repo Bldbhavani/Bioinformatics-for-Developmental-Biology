@@ -1,0 +1,956 @@
+
+# 01. Introduction to Alternative Splicing and Isoforms
+
+## 1. Learning objectives
+
+By the end of this chapter, you should be able to:
+
+- Define RNA splicing and alternative splicing.
+- Explain how one gene can produce multiple transcript isoforms.
+- Understand the relationship between exons, introns, transcripts and proteins.
+- Distinguish gene expression from transcript expression and exon usage.
+- Explain differential exon usage.
+- Understand isoform switching.
+- Identify the major types of alternative splicing events.
+- Understand why alternative splicing analysis is important in RNA-seq studies.
+- Distinguish exon-level, junction-level and transcript-level analysis.
+- Recognise the main computational tools used for alternative splicing analysis.
+
+---
+
+## 2. Introduction to RNA splicing
+
+Genes contain DNA sequences that are transcribed into precursor messenger RNA (pre-mRNA).
+
+In eukaryotic cells, the initial RNA transcript contains two major types of regions:
+
+- Exons: regions retained in the mature RNA.
+- Introns: intervening regions generally removed during RNA processing.
+
+Before mature mRNA is produced, introns are removed and exons are joined together.
+
+This process is called RNA splicing.
+
+### Basic RNA splicing process
+
+```text
+DNA
+ |
+ v
+Transcription
+ |
+ v
+Pre-mRNA
+ |
+ |--- Exon 1
+ |--- Intron 1
+ |--- Exon 2
+ |--- Intron 2
+ |--- Exon 3
+ |
+ v
+RNA splicing
+ |
+ |--- Introns removed
+ |--- Exons joined
+ |
+ v
+Mature mRNA
+ |
+ v
+Translation
+ |
+ v
+Protein
+```
+
+### Example
+
+Consider a gene containing three exons:
+
+```text
+Pre-mRNA:
+
+[Exon 1]---(Intron 1)---[Exon 2]---(Intron 2)---[Exon 3]
+
+                         |
+                         v
+
+                 RNA splicing
+
+                         |
+                         v
+
+Mature mRNA:
+
+[Exon 1]---[Exon 2]---[Exon 3]
+```
+
+The introns are removed, and the exons are joined to form mature mRNA.
+
+---
+
+## 3. What is alternative splicing?
+
+Alternative splicing is a process in which different combinations of exons from the same pre-mRNA are joined to produce different mature RNA transcripts.
+
+As a result, one gene can produce multiple transcript isoforms.
+
+These isoforms may differ in:
+
+- Exon composition.
+- Transcript length.
+- Coding sequence.
+- Untranslated regions (UTRs).
+- Protein sequence.
+- Protein domains.
+- Regulatory properties.
+
+### Example
+
+Imagine a gene containing three exons:
+
+```text
+Gene:
+
+[Exon 1]---[Exon 2]---[Exon 3]
+```
+
+The same pre-mRNA can be processed in different ways.
+
+**Transcript isoform 1:**
+
+```text
+[Exon 1]---[Exon 2]---[Exon 3]
+```
+
+**Transcript isoform 2:**
+
+```text
+[Exon 1]-------------[Exon 3]
+```
+
+**Transcript isoform 3:**
+
+```text
+[Exon 1]---[Exon 2]
+```
+
+All three transcripts originate from the same gene, but they contain different exon combinations.
+
+This is the basic principle of alternative splicing.
+
+### Important concept
+
+Alternative splicing increases transcript diversity without requiring a separate gene for every transcript.
+
+However, not every transcript isoform necessarily produces a stable or functional protein.
+
+---
+
+## 4. What are transcript isoforms?
+
+A transcript isoform is one of the different RNA transcripts produced from a gene.
+
+A gene can produce several transcript isoforms through alternative RNA processing.
+
+For example:
+
+```text
+Gene A
+  |
+  |-------------------------|
+  |            |            |
+  v            v            v
+
+Isoform 1    Isoform 2    Isoform 3
+
+Exon 1       Exon 1       Exon 1
+Exon 2       Exon 3       Exon 2
+Exon 3                    Exon 4
+```
+
+The exact exon composition depends on how the pre-mRNA is processed.
+
+### Why are isoforms important?
+
+Different transcript isoforms may:
+
+- Produce proteins with different amino-acid sequences.
+- Include or exclude functional protein domains.
+- Change protein localisation.
+- Alter protein stability.
+- Affect RNA stability.
+- Influence gene regulation.
+- Produce transcripts that are not translated into stable proteins.
+
+### Transcript isoform versus protein isoform
+
+These terms are related but not identical.
+
+| Term | Meaning |
+|---|---|
+| Gene | A genomic region that produces RNA |
+| Transcript | An RNA molecule transcribed from a gene |
+| Transcript isoform | One version of a transcript produced from a gene |
+| Protein isoform | One version of a protein produced from a gene |
+
+Different transcript isoforms may encode different proteins.
+
+However, some transcript isoforms may have no protein-coding potential or may produce the same protein sequence.
+
+---
+
+## 5. Alternative splicing versus gene expression
+
+This is one of the most important concepts in alternative splicing analysis.
+
+Gene expression analysis measures changes in the overall abundance of RNA produced from a gene.
+
+Alternative splicing analysis examines how the RNA transcripts or exons from that gene are used.
+
+These are different biological measurements.
+
+### Example: Gene expression change
+
+Consider a gene with three exons.
+
+In control cells, the gene produces 100 RNA molecules.
+
+In treated cells, the gene produces 200 RNA molecules.
+
+The overall gene expression has increased.
+
+```text
+Control: 100 RNA molecules
+
+Treated: 200 RNA molecules
+```
+
+This is a change in gene expression.
+
+### Example: Differential exon usage
+
+Now consider a gene with three exons.
+
+In control cells:
+
+```text
+Exon 1: 100 reads
+Exon 2: 100 reads
+Exon 3: 100 reads
+```
+
+In treated cells:
+
+```text
+Exon 1: 100 reads
+Exon 2:  20 reads
+Exon 3: 100 reads
+```
+
+The read support for Exon 2 has decreased relative to the other exons.
+
+This may indicate differential exon usage.
+
+### Key distinction
+
+| Gene expression | Alternative splicing |
+|---|---|
+| Measures overall gene abundance | Examines transcript or exon usage |
+| Usually based on gene-level counts | May use exon, junction or transcript-level data |
+| Identifies upregulated or downregulated genes | Identifies changes in RNA processing |
+| Example: Gene A expression increases | Example: Exon 2 becomes less frequently included |
+
+A gene can undergo alternative splicing even when its overall expression remains relatively unchanged.
+
+Similarly, a gene can change its expression without showing a detectable change in alternative splicing.
+
+Both processes can also occur together.
+
+---
+
+## 6. What is differential exon usage?
+
+Differential exon usage refers to a change in the relative usage of one or more exons between biological conditions.
+
+The important point is that the analysis examines the proportion of reads associated with an exon relative to the other exons of the same gene.
+
+### Example
+
+Suppose Gene A contains five exons.
+
+In control samples, reads are distributed relatively evenly:
+
+| Exon | Control read count |
+|---|---:|
+| Exon 1 | 100 |
+| Exon 2 | 100 |
+| Exon 3 | 100 |
+| Exon 4 | 100 |
+| Exon 5 | 100 |
+
+In treated samples:
+
+| Exon | Treated read count |
+|---|---:|
+| Exon 1 | 100 |
+| Exon 2 | 100 |
+| Exon 3 | 25 |
+| Exon 4 | 100 |
+| Exon 5 | 100 |
+
+Exon 3 has lower read support in the treated condition.
+
+This may indicate that Exon 3 is used differently between conditions.
+
+However, raw read counts alone are not sufficient to establish differential exon usage.
+
+A statistical method must account for factors such as:
+
+- Library size.
+- Biological variation.
+- Overall gene expression.
+- Exon-specific read counts.
+- Experimental design.
+
+DEXSeq is one of the tools used to identify differential exon usage.
+
+We will cover it in Chapter 04.
+
+---
+
+## 7. What is isoform switching?
+
+Isoform switching occurs when the relative abundance of transcript isoforms from a gene changes between conditions.
+
+In simple terms, the dominant transcript isoform in one condition may become less abundant, while another isoform becomes dominant in a different condition.
+
+### Example
+
+Consider Gene A, which produces two transcript isoforms.
+
+**Control condition:**
+
+| Transcript | Relative abundance |
+|---|---:|
+| Isoform 1 | 90% |
+| Isoform 2 | 10% |
+
+**Treated condition:**
+
+| Transcript | Relative abundance |
+|---|---:|
+| Isoform 1 | 20% |
+| Isoform 2 | 80% |
+
+In the control condition, Isoform 1 is dominant.
+
+In the treated condition, Isoform 2 becomes dominant.
+
+This is an example of isoform switching.
+
+### Visual representation
+
+```text
+CONTROL
+
+Gene A
+  |
+  |--- Isoform 1: 90%
+  |
+  |--- Isoform 2: 10%
+
+
+TREATED
+
+Gene A
+  |
+  |--- Isoform 1: 20%
+  |
+  |--- Isoform 2: 80%
+```
+
+### Important distinction
+
+Isoform switching does not necessarily mean that total gene expression changes.
+
+A gene may maintain similar overall expression while the relative abundance of its transcript isoforms changes substantially.
+
+Isoform switching can also occur alongside changes in total gene expression.
+
+### What can cause isoform switching?
+
+Transcript isoform abundance can change because of:
+
+- Alternative splicing.
+- Alternative promoter usage.
+- Alternative polyadenylation.
+- Changes in transcript stability.
+- Changes in RNA processing and regulation.
+
+Therefore, isoform switching is broader than alternative splicing alone.
+
+IsoformSwitchAnalyzeR can be used to investigate isoform switching and potential functional consequences.
+
+---
+
+## 8. Major types of alternative splicing events
+
+Alternative splicing can occur through different mechanisms.
+
+The major event types include:
+
+### 8.1 Exon skipping (SE)
+
+An exon is included in one transcript but skipped in another.
+
+Example:
+
+```text
+Transcript 1:
+
+[Exon 1]---[Exon 2]---[Exon 3]
+
+Transcript 2:
+
+[Exon 1]-------------[Exon 3]
+```
+
+Exon 2 is skipped in Transcript 2.
+
+This is also called cassette exon skipping.
+
+### 8.2 Intron retention (RI)
+
+An intron remains in the mature transcript instead of being removed.
+
+Example:
+
+```text
+Transcript 1:
+
+[Exon 1]---[Exon 2]
+
+Transcript 2:
+
+[Exon 1]---(Intron)---[Exon 2]
+```
+
+Intron retention may affect transcript stability, translation or protein sequence.
+
+### 8.3 Alternative 5' splice site (A5SS)
+
+Different 5' splice sites are used.
+
+This changes the beginning boundary of an exon.
+
+Example:
+
+```text
+Transcript 1:
+
+[Exon 1----------------]
+
+Transcript 2:
+
+     [Exon 1-----------]
+```
+
+### 8.4 Alternative 3' splice site (A3SS)
+
+Different 3' splice sites are used.
+
+This changes the ending boundary of an exon.
+
+Example:
+
+```text
+Transcript 1:
+
+[----------------Exon 2]
+
+Transcript 2:
+
+[-----------Exon 2]
+```
+
+### 8.5 Mutually exclusive exons (MXE)
+
+One of two alternative exons is included in a transcript, but both are generally not included together in the same event.
+
+Example:
+
+```text
+Transcript 1:
+
+[Exon 1]---[Exon 2]---[Exon 4]
+
+Transcript 2:
+
+[Exon 1]---[Exon 3]---[Exon 4]
+```
+
+Exon 2 and Exon 3 are mutually exclusive alternatives.
+
+### Summary of event types
+
+| Event | Abbreviation | Description |
+|---|---|---|
+| Skipped exon | SE | An exon is included or skipped |
+| Intron retention | RI | An intron is retained |
+| Alternative 5' splice site | A5SS | Alternative 5' splice-site usage |
+| Alternative 3' splice site | A3SS | Alternative 3' splice-site usage |
+| Mutually exclusive exons | MXE | One of two alternative exons is included |
+
+These are the five major event categories commonly reported by rMATS.
+
+---
+
+## 9. How is alternative splicing detected using RNA-seq?
+
+RNA sequencing provides information about RNA molecules present in a sample.
+
+RNA-seq reads can provide evidence about:
+
+- Which genes are expressed.
+- Which exons are represented.
+- Which exon-exon junctions are used.
+- Which transcript isoforms are present.
+- How RNA processing differs between conditions.
+
+### Basic RNA-seq workflow
+
+```text
+RNA samples
+     |
+     v
+RNA extraction
+     |
+     v
+Library preparation
+     |
+     v
+RNA sequencing
+     |
+     v
+FASTQ files
+     |
+     v
+Quality control
+     |
+     v
+Read alignment
+     |
+     v
+BAM files
+     |
+     v
+Exon / junction / transcript quantification
+     |
+     v
+Alternative splicing analysis
+     |
+     v
+Interpretation
+```
+
+The first stages are similar to a conventional bulk RNA-seq workflow.
+
+The difference is in what is quantified and analysed after alignment.
+
+### Gene-level expression analysis
+
+In conventional gene-level RNA-seq analysis, reads are assigned to genes to produce a gene count matrix.
+
+Example:
+
+| Gene | Control | Treated |
+|---|---:|---:|
+| Gene A | 100 | 200 |
+| Gene B | 300 | 150 |
+| Gene C | 250 | 260 |
+
+This matrix is commonly used for differential gene expression analysis.
+
+### Exon-level analysis
+
+For differential exon usage, reads are quantified at the exon level.
+
+Example:
+
+| Exon | Control | Treated |
+|---|---:|---:|
+| Gene A - Exon 1 | 100 | 100 |
+| Gene A - Exon 2 | 100 | 20 |
+| Gene A - Exon 3 | 100 | 100 |
+
+This helps identify exons whose relative usage changes between conditions.
+
+### Junction-level analysis
+
+Reads that span exon-exon junctions provide evidence about how exons are connected.
+
+Example:
+
+```text
+Read support:
+
+Exon 1 -------- Exon 2
+
+Exon 1 ---------------- Exon 3
+```
+
+Different junctions may support different splicing events.
+
+rMATS uses junction and exon-body read evidence to quantify alternative splicing events.
+
+### Transcript-level analysis
+
+Transcript-level analysis estimates the abundance of individual transcript isoforms.
+
+Example:
+
+| Transcript | Control | Treated |
+|---|---:|---:|
+| Isoform 1 | 90% | 20% |
+| Isoform 2 | 10% | 80% |
+
+This type of information is useful for identifying isoform switching.
+
+---
+
+## 10. Three levels of alternative splicing analysis
+
+Your course introduces three major analysis approaches.
+
+### 10.1 Exon-level analysis: DEXSeq
+
+DEXSeq is used to identify differential exon usage.
+
+**Input:**
+- RNA-seq alignment or read-count information.
+- Gene and exon annotation.
+
+**Output:**
+- Exon-level counts.
+- Statistical evidence for differential exon usage.
+
+**Main question:**
+
+Which exons show changes in their relative usage between conditions?
+
+### 10.2 Transcript-level analysis: IsoformSwitchAnalyzeR
+
+IsoformSwitchAnalyzeR is used to investigate transcript isoform switching and its potential functional consequences.
+
+**Input:**
+- Transcript abundance estimates.
+- Transcript annotation.
+- Experimental condition information.
+
+**Output:**
+- Differential transcript usage results.
+- Isoform switching information.
+- Potential functional consequences.
+
+**Main question:**
+
+Does the dominant transcript isoform of a gene change between conditions, and what might that change mean biologically?
+
+### 10.3 Junction/event-level analysis: rMATS
+
+rMATS detects and quantifies alternative splicing events using RNA-seq read evidence.
+
+**Input:**
+- BAM alignment files.
+- GTF gene annotation.
+- Sample information for the compared conditions.
+
+**Output:**
+- Alternative splicing event tables.
+- PSI values.
+- Changes in PSI.
+- Statistical significance values.
+
+**Main question:**
+
+Which specific alternative splicing events differ between conditions?
+
+### Tool comparison
+
+| Tool | Analysis level | Main purpose |
+|---|---|---|
+| DEXSeq | Exon | Differential exon usage |
+| IsoformSwitchAnalyzeR | Transcript | Isoform switching and functional consequences |
+| rMATS | Junction / event | Alternative splicing event detection |
+
+These tools examine related but different aspects of RNA processing.
+
+Their results should not be treated as interchangeable.
+
+---
+
+## 11. Important terms used in alternative splicing analysis
+
+### 11.1 PSI — Percent Spliced In
+
+PSI represents the proportion of transcripts or reads supporting the inclusion of a particular alternative exon or splicing event, according to the event-specific definition.
+
+It is generally expressed on a scale from 0 to 1 or as a percentage.
+
+Example:
+
+| Condition | PSI |
+|---|---:|
+| Control | 0.80 |
+| Treated | 0.30 |
+
+This indicates lower estimated inclusion in the treated condition.
+
+### 11.2 ΔPSI
+
+ΔPSI represents the difference in PSI between two conditions.
+
+For example:
+
+```text
+PSI in treated = 0.30
+PSI in control = 0.80
+
+ΔPSI = 0.30 - 0.80
+     = -0.50
+```
+
+A negative ΔPSI indicates reduced inclusion in the treated condition when calculated as treated minus control.
+
+Always check the condition order used by the software.
+
+### 11.3 FDR
+
+False discovery rate (FDR) is used to account for multiple statistical tests.
+
+A small FDR indicates stronger statistical evidence after multiple-testing correction.
+
+### 11.4 Transcript abundance
+
+Transcript abundance estimates how much of a particular transcript isoform is present in a sample.
+
+It may be reported using measures such as TPM or estimated counts, depending on the quantification method.
+
+### 11.5 Differential transcript usage
+
+Differential transcript usage refers to changes in the relative contribution of transcript isoforms from a gene between conditions.
+
+It is related to isoform switching but does not automatically mean that the most abundant isoform has changed.
+
+---
+
+## 12. Why is alternative splicing biologically important?
+
+Alternative splicing contributes to transcript and protein diversity.
+
+It can influence:
+
+- Protein structure.
+- Protein domains.
+- Cellular localisation.
+- Protein interactions.
+- RNA stability.
+- Translation.
+- Cell differentiation.
+- Development.
+- Disease-associated molecular changes.
+
+### Example: Developmental regulation
+
+Different cell types may express different transcript isoforms from the same gene.
+
+This can contribute to differences in cellular functions and developmental processes.
+
+### Example: Disease-associated splicing
+
+A disease-associated change may cause:
+
+- Exon skipping.
+- Intron retention.
+- Altered splice-site selection.
+- Changes in transcript stability.
+- Production of a different protein isoform.
+
+Therefore, examining gene expression alone may miss biologically important changes in RNA processing.
+
+### Important interpretation point
+
+A predicted change in exon usage or transcript structure does not automatically prove a functional effect.
+
+Additional evidence may be needed, such as:
+
+- Protein-level experiments.
+- RT-PCR validation.
+- Western blotting.
+- Functional assays.
+- Long-read RNA sequencing.
+- Independent biological replication.
+
+---
+
+## 13. Alternative splicing versus differential gene expression
+
+These analyses answer different questions.
+
+| Feature | Differential gene expression | Alternative splicing analysis |
+|---|---|---|
+| Main question | Does total gene expression change? | Does transcript or exon usage change? |
+| Measurement | Gene-level counts | Exon, junction or transcript-level measurements |
+| Typical output | Log2 fold change and adjusted p-value | Exon/event/isoform statistics |
+| Example | Gene A is upregulated | Exon 2 is skipped more frequently |
+| Biological interpretation | Change in gene abundance | Change in RNA processing or transcript composition |
+
+### Can both happen together?
+
+Yes.
+
+A gene may show:
+
+1. Increased total expression.
+2. Reduced inclusion of one exon.
+3. Increased abundance of a different transcript isoform.
+
+These are separate but potentially related findings.
+
+A comprehensive RNA-seq study may investigate both differential gene expression and alternative splicing.
+
+---
+
+## 14. Overview of the alternative splicing analysis workflow
+
+The following workflow summarises the analysis stages covered in this folder.
+
+```text
+RNA-seq FASTQ files
+        |
+        v
+Raw quality control
+        |
+        v
+Adapter trimming
+        |
+        v
+Post-trimming quality control
+        |
+        v
+Read alignment using STAR
+        |
+        v
+BAM files
+        |
+        |-------------------------------|
+        |               |               |
+        v               v               v
+Exon counting     Junction evidence  Transcript
+        |               |             quantification
+        v               v               |
+     DEXSeq           rMATS             v
+        |               |       IsoformSwitchAnalyzeR
+        v               v               |
+Differential       Splicing events      v
+exon usage         and PSI values   Isoform switching
+        |               |               |
+        |---------------|---------------|
+                        |
+                        v
+             Biological interpretation
+                        |
+                        v
+                 Result reporting
+```
+
+### Important workflow distinction
+
+The three tools do not necessarily use identical input files.
+
+- DEXSeq requires exon-level count information and gene/exon annotation.
+- rMATS uses alignment files and gene annotation.
+- IsoformSwitchAnalyzeR uses transcript-level abundance and annotation information.
+
+The specific input preparation and commands will be covered in the following chapters.
+
+---
+
+## 15. Common mistakes to avoid
+
+### Mistake 1: Treating alternative splicing as gene upregulation
+
+A gene can have unchanged total expression but different exon usage.
+
+### Mistake 2: Assuming every transcript isoform produces a protein
+
+Some transcripts may be non-coding or may not produce stable proteins.
+
+### Mistake 3: Confusing exon usage with transcript abundance
+
+Exon-level and transcript-level measurements answer different questions.
+
+### Mistake 4: Treating PSI as gene expression
+
+PSI measures the inclusion level of a splicing event, not total gene expression.
+
+### Mistake 5: Assuming isoform switching only results from alternative splicing
+
+Isoform switching may also involve alternative promoters and alternative polyadenylation.
+
+### Mistake 6: Interpreting statistical significance as biological proof
+
+A significant result requires biological interpretation and, where appropriate, experimental validation.
+
+### Mistake 7: Assuming all tools detect exactly the same events
+
+DEXSeq, rMATS and IsoformSwitchAnalyzeR analyse different levels of RNA processing.
+
+---
+
+## 16. Chapter summary
+
+In this chapter, we covered:
+
+- RNA splicing and removal of introns.
+- Alternative splicing and transcript diversity.
+- Transcript isoforms and protein isoforms.
+- Differential exon usage.
+- Isoform switching.
+- Five major alternative splicing event types.
+- RNA-seq evidence for exon, junction and transcript analysis.
+- PSI, ΔPSI and FDR.
+- Biological importance of alternative splicing.
+- Differences between DEXSeq, rMATS and IsoformSwitchAnalyzeR.
+
+The key concept is that one gene can produce multiple transcript isoforms, and the relative usage of those isoforms can change between biological conditions.
+
+Alternative splicing analysis helps identify these changes, which may not be detected by conventional gene-level differential expression analysis alone.
+
+---
+
+## 17. Chapter completion checklist
+
+- [ ] Understand RNA splicing.
+- [ ] Distinguish exons and introns.
+- [ ] Explain alternative splicing.
+- [ ] Define transcript isoforms.
+- [ ] Distinguish gene expression from exon usage.
+- [ ] Explain differential exon usage.
+- [ ] Explain isoform switching.
+- [ ] Identify SE, RI, A5SS, A3SS and MXE events.
+- [ ] Understand PSI, ΔPSI and FDR.
+- [ ] Distinguish exon-level, junction-level and transcript-level analysis.
+- [ ] Understand the basic purposes of DEXSeq, rMATS and IsoformSwitchAnalyzeR.
+
+---
+
+## 18. References and documentation
+
+- DEXSeq: https://bioconductor.org/packages/DEXSeq/
+- rMATS: https://github.com/Xinglab/rmats-turbo
+- IsoformSwitchAnalyzeR: https://bioconductor.org/packages/IsoformSwitchAnalyzeR/
+- Ensembl: https://www.ensembl.org/
+- GENCODE: https://www.gencodegenes.org/
