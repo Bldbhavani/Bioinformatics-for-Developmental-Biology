@@ -1,0 +1,1659 @@
+
+# Chapter 11 — Complete Bioinformatics Reference Handbook: Workflow Selection, Reproducibility and Best Practices
+
+## 1. Introduction
+
+Bioinformatics involves several interconnected stages, from experimental design and sequencing data generation to computational analysis, statistical interpretation and biological validation.
+
+Different research questions require different computational approaches.
+
+For example:
+
+- Bulk RNA-seq is used to study gene expression across samples.
+- Single-cell RNA-seq is used to investigate gene expression at individual-cell resolution.
+- scATAC-seq is used to study chromatin accessibility.
+- Whole-exome sequencing is used to investigate genetic variants in coding regions.
+- Gene fusion analysis identifies candidate fusion transcripts or genomic rearrangements.
+- Alternative splicing analysis investigates changes in transcript processing.
+- DNA methylation analysis examines epigenetic modification patterns.
+- WGCNA identifies groups of genes with correlated expression patterns.
+
+Choosing an appropriate workflow is an important part of bioinformatics.
+
+This chapter provides an integrated reference for selecting, organising, performing and evaluating common bioinformatics analyses.
+
+---
+
+## 2. Learning Objectives
+
+By the end of this chapter, you should be able to:
+
+1. Connect a biological research question to an appropriate computational method.
+2. Distinguish common sequencing and omics analysis types.
+3. Identify the main stages of an end-to-end bioinformatics workflow.
+4. Select suitable software and reference resources.
+5. Understand the importance of experimental design and biological replication.
+6. Organise data, scripts and outputs.
+7. Identify essential QC checkpoints.
+8. Apply reproducibility and version-control practices.
+9. Recognise common statistical and interpretation errors.
+10. Prepare a complete, documented bioinformatics analysis.
+
+---
+
+# PART I — SELECTING THE APPROPRIATE WORKFLOW
+
+## 3. Start with the Research Question
+
+The first step is not selecting software.
+
+The first step is understanding what biological information is required.
+
+Ask:
+
+- What biological process am I investigating?
+- What type of data do I have?
+- What is the experimental unit?
+- What biological comparison am I making?
+- What type of result do I need?
+- Which method can answer the question?
+
+The choice of analysis should follow the research question and experimental design.
+
+## 4. Choosing an Analysis Based on the Research Question
+
+| Research question | Possible analysis |
+|---|---|
+| Which genes are differentially expressed between conditions? | Bulk RNA-seq |
+| Which cell populations are present? | scRNA-seq |
+| Which genes are expressed in a particular cell type? | scRNA-seq |
+| How do cell populations change between conditions? | scRNA-seq with sample-aware analysis |
+| Which chromatin regions are accessible? | ATAC-seq or scATAC-seq |
+| Which genes have altered splicing? | Alternative splicing analysis |
+| Which transcripts are expressed as different isoforms? | Transcript quantification and isoform analysis |
+| Which gene fusions may be present? | Gene fusion analysis |
+| Which coding variants are present? | Whole-exome sequencing |
+| Which genomic regions show altered DNA methylation? | DNA methylation analysis |
+| Which genes form correlated expression modules? | WGCNA |
+| Which biological pathways are overrepresented in a gene list? | Functional enrichment |
+
+These methods are not interchangeable.
+
+For example, RNA-seq measures RNA abundance. It does not directly measure chromatin accessibility or DNA methylation.
+
+## 5. Bulk RNA-seq vs Single-cell RNA-seq
+
+| Feature | Bulk RNA-seq | Single-cell RNA-seq |
+|---|---|---|
+| Measurement | RNA from a sample or cell population | RNA from individual cells or nuclei |
+| Main output | Gene expression across samples | Gene expression across cells |
+| Cell population resolution | Limited | Higher |
+| Cell type identification | Usually not direct | Possible using marker genes and references |
+| Main analysis | Differential expression | QC, clustering, annotation and sample-aware comparisons |
+| Biological replication | Independent samples | Independent biological samples remain important |
+| Main limitation | Averages across cell populations | Sparse data, technical variation and cell-level dependence |
+
+### Important consideration
+
+Thousands of cells from one individual do not represent thousands of independent biological replicates.
+
+When comparing biological conditions, the experimental design and biological sample structure must be respected.
+
+---
+
+# PART II — OVERVIEW OF THE COMPLETE HANDBOOK
+
+## 6. How the Repository Topics Connect
+
+The repository is organised into 15 major folders.
+
+| Folder | Main topic | Purpose |
+|---|---|---|
+| 01 | Linux and Command Line | Navigate files and execute commands |
+| 02 | R Programming | Analyse, manipulate and visualise data |
+| 03 | NGS and Sequencing Fundamentals | Understand sequencing technologies and data |
+| 04 | Bulk RNA Sequencing | Analyse gene expression |
+| 05 | Gene Fusion and Variant Analysis | Identify candidate fusions and genetic variants |
+| 06 | Alternative Splicing and Isoforms | Study transcript processing and isoform changes |
+| 07 | Single Cell Genomics | Understand single-cell methods and data |
+| 08 | Single Cell QC and Preprocessing | Prepare single-cell data |
+| 09 | Dimensionality Reduction and Clustering | Explore cell populations |
+| 10 | Cell Type Annotation and DE | Identify cell types and analyse expression |
+| 11 | Single Cell Integration and Batch Correction | Integrate datasets |
+| 12 | scATAC and Chromatin Accessibility | Study accessible chromatin |
+| 13 | Epigenomics and DNA Methylation | Analyse DNA methylation |
+| 14 | Gene Co-expression Networks | Identify correlated gene modules |
+| 15 | Reference Guides and Troubleshooting | Support analysis, reporting and reproducibility |
+
+### How these topics relate
+
+Linux and R provide the computational foundation.
+
+NGS fundamentals explain how sequencing data are generated.
+
+The analysis folders provide methods for different biological data types.
+
+The reference and troubleshooting folder supports all stages.
+
+The topics can be combined when a research question requires multiple data types.
+
+For example, a study combining bulk RNA-seq and DNA methylation may use folders 04 and 13, with shared concepts from folders 01, 02, 03 and 15.
+
+---
+
+## 7. General Bioinformatics Workflow
+
+Most sequencing-based analyses follow a broad sequence:
+
+```text
+Research question
+       |
+       v
+Experimental design
+       |
+       v
+Data generation or acquisition
+       |
+       v
+Sample metadata preparation
+       |
+       v
+Raw data quality control
+       |
+       v
+Preprocessing
+       |
+       v
+Reference-based analysis
+       |
+       v
+Quantification or feature detection
+       |
+       v
+Statistical analysis
+       |
+       v
+Visualisation
+       |
+       v
+Biological interpretation
+       |
+       v
+Validation and reporting
+```
+
+Not every analysis follows exactly the same sequence.
+
+For example, WGCNA starts from an appropriately prepared expression matrix, while a variant-calling workflow requires alignment and variant-specific processing.
+
+---
+
+# PART III — UNDERSTANDING THE MAIN WORKFLOWS
+
+## 8. Bulk RNA-seq Workflow
+
+### Purpose
+
+Bulk RNA-seq is used to measure RNA expression across biological samples.
+
+Common research questions include:
+
+- Which genes are differentially expressed?
+- Which pathways are associated with a condition?
+- How does gene expression change after treatment?
+- Which expression patterns are associated with a phenotype?
+
+### Main workflow
+
+```text
+Raw FASTQ files
+       |
+       v
+FastQC
+       |
+       v
+MultiQC
+       |
+       v
+Read trimming, if required
+       |
+       v
+Read alignment or transcript quantification
+       |
+       v
+Gene-level count matrix
+       |
+       v
+Sample metadata validation
+       |
+       v
+Filtering and statistical modelling
+       |
+       v
+Differential expression
+       |
+       v
+Functional enrichment
+       |
+       v
+Figures and interpretation
+```
+
+### Common tools
+
+| Stage | Examples |
+|---|---|
+| QC | FastQC, MultiQC |
+| Trimming | Cutadapt, fastp |
+| Alignment | STAR, HISAT2 |
+| Quantification | featureCounts, Salmon |
+| Differential expression | DESeq2, edgeR, limma-voom |
+| Enrichment | clusterProfiler |
+| Visualisation | ggplot2, pheatmap |
+
+### Important considerations
+
+- Use raw gene-level counts for standard DESeq2 count-based analysis.
+- Use an appropriate experimental design.
+- Account for relevant batch effects when they are estimable.
+- Use independent biological replicates.
+- Apply multiple-testing correction.
+- Interpret effect sizes as well as adjusted p-values.
+- Do not assume that a statistically significant result is biologically important.
+
+---
+
+## 9. Gene Fusion Analysis Workflow
+
+### Purpose
+
+Gene fusion analysis identifies candidate fusion transcripts or genomic rearrangements.
+
+Gene fusions may arise from chromosomal rearrangements or other molecular mechanisms.
+
+### Main workflow
+
+```text
+Raw sequencing data
+       |
+       v
+Quality control
+       |
+       v
+Read preprocessing
+       |
+       v
+Fusion detection
+       |
+       v
+Candidate fusion filtering
+       |
+       v
+Read-support assessment
+       |
+       v
+Annotation
+       |
+       v
+Candidate prioritisation
+       |
+       v
+Validation
+```
+
+### Common tools
+
+Examples include:
+
+- STAR-Fusion.
+- Arriba.
+- FusionCatcher.
+
+### Important considerations
+
+A fusion caller identifies candidates, not necessarily confirmed biological fusion events.
+
+Interpret candidates using:
+
+- Supporting reads.
+- Breakpoint information.
+- Gene orientation.
+- Expression evidence.
+- Reference annotations.
+- Known artefact patterns.
+- Independent validation where appropriate.
+
+RNA-based fusion detection does not always establish the underlying genomic rearrangement.
+
+---
+
+## 10. Whole-Exome Sequencing Variant Analysis
+
+### Purpose
+
+Whole-exome sequencing focuses on genomic regions associated with protein-coding sequences.
+
+It can be used to identify candidate:
+
+- Single-nucleotide variants.
+- Small insertions.
+- Small deletions.
+- Coding-region variants.
+
+### Main workflow
+
+```text
+Raw FASTQ files
+       |
+       v
+Quality control
+       |
+       v
+Read preprocessing
+       |
+       v
+Alignment to reference genome
+       |
+       v
+BAM processing
+       |
+       v
+Variant calling
+       |
+       v
+Variant filtering
+       |
+       v
+Variant annotation
+       |
+       v
+Candidate interpretation
+       |
+       v
+Validation
+```
+
+### Common tools
+
+| Stage | Examples |
+|---|---|
+| QC | FastQC, MultiQC |
+| Alignment | BWA-MEM2 |
+| BAM processing | SAMtools |
+| Variant calling | GATK, other validated callers |
+| Annotation | VEP, ANNOVAR |
+
+### Important considerations
+
+- Use a consistent reference assembly.
+- Follow the applicable variant-calling best practices.
+- Evaluate coverage and call quality.
+- Consider population frequency and inheritance.
+- Avoid interpreting a predicted damaging effect as proof of disease causation.
+- Clinical interpretation requires appropriate clinical standards and expertise.
+
+Whole-exome sequencing does not capture every genomic region equally and may miss some variant classes.
+
+---
+
+## 11. Alternative Splicing and Isoform Analysis
+
+### Purpose
+
+Alternative splicing analysis investigates how RNA transcripts are processed.
+
+One gene may produce multiple transcript isoforms.
+
+Different conditions may affect:
+
+- Exon inclusion.
+- Exon skipping.
+- Alternative splice sites.
+- Intron retention.
+- Transcript abundance.
+- Isoform usage.
+
+### Main workflow
+
+```text
+RNA-seq FASTQ
+       |
+       v
+Quality control
+       |
+       v
+Preprocessing
+       |
+       v
+Alignment or transcript quantification
+       |
+       v
+Splicing event detection
+       |
+       v
+Differential splicing analysis
+       |
+       v
+Isoform analysis
+       |
+       v
+Functional interpretation
+```
+
+### Common tools
+
+| Tool | Main use |
+|---|---|
+| DEXSeq | Differential exon usage |
+| rMATS | Differential alternative splicing events |
+| Salmon | Transcript quantification |
+| IsoformSwitchAnalyzeR | Isoform switching analysis |
+
+### Important considerations
+
+- Differential gene expression and differential splicing are different analyses.
+- Transcript annotation affects interpretation.
+- Event-level and transcript-level results should not be treated as identical.
+- Biological replication is essential for reliable condition comparisons.
+- Predicted protein consequences require careful interpretation.
+
+---
+
+## 12. Single-cell RNA-seq Workflow
+
+### Purpose
+
+Single-cell RNA-seq measures gene expression at the level of individual cells or nuclei.
+
+It can help identify:
+
+- Cell populations.
+- Cell states.
+- Cell type-specific expression.
+- Cellular heterogeneity.
+- Candidate changes between conditions.
+
+### Main workflow
+
+```text
+Sequencing data
+       |
+       v
+FASTQ processing
+       |
+       v
+Cell barcode and UMI processing
+       |
+       v
+Feature-barcode matrix
+       |
+       v
+Cell QC
+       |
+       v
+Doublet detection
+       |
+       v
+Ambient RNA assessment
+       |
+       v
+Normalisation
+       |
+       v
+Dimensionality reduction
+       |
+       v
+Clustering
+       |
+       v
+Cell type annotation
+       |
+       v
+Sample-aware differential analysis
+       |
+       v
+Functional interpretation
+```
+
+### Common tools
+
+- Cell Ranger.
+- STARsolo.
+- Seurat.
+- Scanpy.
+- Scrublet.
+- SoupX.
+- DoubletFinder.
+
+### Important considerations
+
+- Cell-level QC thresholds are dataset-dependent.
+- High mitochondrial RNA content may indicate cell damage but must be interpreted in context.
+- Doublets can distort clusters.
+- Ambient RNA can introduce misleading expression.
+- Clusters are computational groupings, not automatically established cell types.
+- Marker genes should be evaluated using multiple sources of evidence.
+- Condition comparisons should respect biological replication.
+
+---
+
+## 13. scATAC-seq Workflow
+
+### Purpose
+
+scATAC-seq investigates chromatin accessibility at single-cell resolution.
+
+Accessible regions may contain regulatory elements such as:
+
+- Promoters.
+- Enhancers.
+- Other regulatory regions.
+
+### Main workflow
+
+```text
+Sequencing data
+       |
+       v
+Fragment generation
+       |
+       v
+Quality control
+       |
+       v
+Cell filtering
+       |
+       v
+Peak identification
+       |
+       v
+Feature construction
+       |
+       v
+Dimensionality reduction
+       |
+       v
+Clustering
+       |
+       v
+Motif analysis
+       |
+       v
+Differential accessibility
+       |
+       v
+Peak-to-gene linking
+       |
+       v
+Integration with RNA data
+```
+
+### Common tools
+
+- Cell Ranger ATAC.
+- ArchR.
+- Signac.
+- MACS2.
+- chromVAR.
+
+### Important considerations
+
+- TSS enrichment and FRiP are useful QC metrics.
+- Fragment files and genomic coordinates must be handled correctly.
+- Peak sets depend on the experimental design and analysis method.
+- Motif enrichment suggests candidate transcription-factor binding patterns, not direct binding proof.
+- Peak-to-gene links are candidate regulatory relationships.
+- Accessibility does not directly establish gene expression.
+
+---
+
+## 14. DNA Methylation Analysis Workflow
+
+### Purpose
+
+DNA methylation analysis examines methylation patterns across genomic regions.
+
+A common method is bisulfite sequencing.
+
+### Main workflow
+
+```text
+Raw sequencing data
+       |
+       v
+Quality control
+       |
+       v
+Read preprocessing
+       |
+       v
+Bisulfite-aware alignment
+       |
+       v
+Methylation calling
+       |
+       v
+Coverage filtering
+       |
+       v
+Cytosine-level analysis
+       |
+       v
+Differential methylation
+       |
+       v
+Differentially methylated regions
+       |
+       v
+Genomic annotation
+       |
+       v
+Biological interpretation
+```
+
+### Common tools
+
+- FastQC.
+- MultiQC.
+- Bismark.
+- methylKit.
+- DSS.
+- bsseq.
+- ChIPseeker.
+
+### Important considerations
+
+- Bisulfite conversion efficiency affects interpretation.
+- Coverage thresholds should be justified.
+- Genome build and annotation must match.
+- Different methylation assays have different limitations.
+- Methylation changes do not automatically establish altered gene expression.
+- Standard bisulfite sequencing does not distinguish 5mC from 5hmC.
+
+---
+
+## 15. WGCNA Workflow
+
+### Purpose
+
+Weighted Gene Co-expression Network Analysis identifies groups of genes with correlated expression patterns.
+
+It can help investigate:
+
+- Gene modules.
+- Module-trait relationships.
+- Hub genes.
+- Coordinated expression patterns.
+
+### Main workflow
+
+```text
+Expression data
+       |
+       v
+Sample and gene QC
+       |
+       v
+Expression transformation
+       |
+       v
+Gene filtering
+       |
+       v
+Correlation matrix
+       |
+       v
+Soft-threshold selection
+       |
+       v
+Adjacency matrix
+       |
+       v
+Topological overlap
+       |
+       v
+Module detection
+       |
+       v
+Module-trait relationships
+       |
+       v
+Hub gene analysis
+       |
+       v
+Functional enrichment
+       |
+       v
+Validation
+```
+
+### Common tools
+
+- WGCNA.
+- clusterProfiler.
+- igraph.
+- Cytoscape.
+
+### Important considerations
+
+- Samples should be rows and genes should be columns.
+- WGCNA is generally applied to appropriately transformed expression data, not raw RNA-seq counts.
+- Module detection depends on parameter choices.
+- Correlation does not establish causality.
+- Hub genes are candidates for further investigation.
+- Small sample sizes can make network estimates unstable.
+
+---
+
+# PART IV — EXPERIMENTAL DESIGN AND STATISTICAL PRINCIPLES
+
+## 16. Experimental Design Comes Before Analysis
+
+The quality of a bioinformatics analysis depends strongly on the experimental design.
+
+Before beginning, identify:
+
+- Biological groups.
+- Number of biological replicates.
+- Technical replicates.
+- Experimental batches.
+- Tissue or cell type.
+- Treatment conditions.
+- Relevant covariates.
+- Sequencing platform.
+- Data collection procedures.
+
+A computational method cannot fully correct a poorly designed experiment.
+
+## 17. Biological Replicates vs Technical Replicates
+
+### Biological replicates
+
+Independent biological units.
+
+Examples:
+
+- Different animals.
+- Different individuals.
+- Independent biological cultures.
+- Independent patient samples.
+
+### Technical replicates
+
+Repeated measurements of the same biological material.
+
+Examples:
+
+- Repeated sequencing runs.
+- Repeated measurements of the same sample.
+- Technical assay repeats.
+
+Technical replicates do not automatically increase the number of independent biological replicates.
+
+## 18. Avoiding Pseudoreplication
+
+Pseudoreplication occurs when non-independent observations are treated as independent biological replicates.
+
+Example:
+
+A study contains:
+
+- Three independent animals.
+- One thousand cells measured from each animal.
+
+The experiment has three biological replicates, not three thousand independent animals.
+
+For single-cell condition comparisons, sample-aware methods such as pseudobulk analysis or appropriate hierarchical models may be required.
+
+## 19. Understanding Confounding
+
+A confounder is a variable associated with both the experimental grouping and the measured outcome.
+
+Example:
+
+| Sample | Condition | Batch |
+|---|---|---|
+| S01 | Control | B1 |
+| S02 | Control | B1 |
+| S03 | Treatment | B2 |
+| S04 | Treatment | B2 |
+
+Here, condition and batch are completely confounded.
+
+It is not possible to reliably separate their effects using this design alone.
+
+### Important principle
+
+Statistical adjustment cannot reliably recover separate effects when the experimental design does not contain the information needed to distinguish them.
+
+Plan balanced experiments whenever possible.
+
+## 20. Multiple Testing
+
+High-throughput analyses may test thousands of genes or genomic regions.
+
+If many statistical tests are performed, some may appear significant by chance.
+
+Multiple-testing correction helps control this problem.
+
+Common methods include:
+
+- Benjamini-Hochberg false discovery rate.
+- Bonferroni correction.
+
+Example in R:
+
+```r
+adjusted_p <- p.adjust(
+  p_values,
+  method = "BH"
+)
+```
+
+### Important distinction
+
+An adjusted p-value is not the probability that an individual gene is a false discovery.
+
+It is a measure used in controlling error rates across a collection of tests.
+
+## 21. Effect Size and Statistical Significance
+
+A small p-value does not automatically indicate a large or biologically important effect.
+
+Always consider:
+
+- Effect size.
+- Confidence intervals.
+- Biological context.
+- Sample size.
+- Variability.
+- Statistical uncertainty.
+
+For differential expression, interpret log2 fold change alongside adjusted p-values.
+
+---
+
+# PART V — REFERENCE GENOMES AND ANNOTATIONS
+
+## 22. Why Reference Compatibility Matters
+
+Reference resources are essential in many bioinformatics workflows.
+
+Examples include:
+
+- Reference genomes.
+- Transcript annotations.
+- Gene identifiers.
+- Genome indexes.
+- Peak annotations.
+- Organism-specific databases.
+
+A mismatch between reference resources can lead to incorrect or incomplete results.
+
+## 23. Record the Reference Information
+
+For every project, record:
+
+| Information | Example of what to document |
+|---|---|
+| Organism | Human, mouse or another species |
+| Genome assembly | GRCh38, GRCm39 or relevant assembly |
+| Annotation | GENCODE, Ensembl or RefSeq |
+| Annotation release | Exact release or date |
+| Transcriptome | Source and version |
+| Genome index | Tool and build used |
+| Identifier type | Ensembl, Entrez or gene symbols |
+
+The examples are not interchangeable. Choose resources appropriate to the organism and project.
+
+## 24. Genome Build Compatibility
+
+Different genome assemblies can use different genomic coordinates.
+
+For example, GRCh37 and GRCh38 are not interchangeable.
+
+A genomic position from one assembly should not be interpreted directly against another assembly without appropriate coordinate conversion and validation.
+
+Always document the genome build used for:
+
+- Alignment.
+- Variant calling.
+- Peak annotation.
+- Methylation analysis.
+- Genomic interval analysis.
+
+## 25. Gene Identifier Management
+
+Common gene identifiers include:
+
+- Gene symbols.
+- Ensembl gene IDs.
+- Entrez Gene IDs.
+- RefSeq identifiers.
+
+Different databases may use different identifier systems.
+
+Before enrichment or annotation:
+
+1. Identify the input identifier type.
+2. Check whether the identifiers match the organism.
+3. Record mapping success.
+4. Investigate unmapped identifiers.
+5. Check for one-to-many mappings.
+6. Avoid silently discarding large numbers of genes.
+
+Gene symbols alone may be ambiguous or change over time.
+
+---
+
+# PART VI — QUALITY CONTROL CHECKPOINTS
+
+## 26. QC Across the Analysis
+
+QC should be performed throughout the workflow, not only at the beginning.
+
+| Workflow stage | QC checkpoint |
+|---|---|
+| Raw sequencing | Read quality, adapter content, read count |
+| Preprocessing | Retained reads, read length, adapter removal |
+| Alignment | Mapping rate, alignment quality |
+| Quantification | Count distribution, library size |
+| Bulk RNA-seq | Sample correlation, PCA, gene detection |
+| scRNA-seq | Cell counts, genes per cell, UMI counts, mitochondrial fraction |
+| scATAC-seq | TSS enrichment, FRiP, fragment distribution |
+| DNA methylation | Coverage, conversion efficiency, methylation distribution |
+| WGCNA | Sample clustering, missingness, outlier assessment |
+| Final results | Statistical validity and biological plausibility |
+
+## 27. QC Does Not Have Universal Thresholds
+
+A threshold suitable for one experiment may not be suitable for another.
+
+Thresholds depend on:
+
+- Organism.
+- Tissue.
+- Cell type.
+- Sequencing technology.
+- Library preparation.
+- Sequencing depth.
+- Biological characteristics.
+- Experimental objectives.
+
+Do not copy thresholds from another study without evaluating whether they are appropriate.
+
+## 28. Technical Validation vs Biological Validation
+
+### Technical validation
+
+Checks whether the computational analysis and outputs are technically reliable.
+
+Examples:
+
+- File integrity.
+- Correct sample matching.
+- Software execution.
+- QC statistics.
+- Reference compatibility.
+- Reproducibility checks.
+
+### Biological validation
+
+Checks whether the biological interpretation is supported by independent evidence.
+
+Examples:
+
+- Independent experimental replication.
+- qPCR.
+- Protein-level assays.
+- Immunostaining.
+- Functional experiments.
+- Independent datasets.
+
+A technically successful analysis is not automatically biologically validated.
+
+---
+
+# PART VII — DATA ORGANISATION AND REPRODUCIBILITY
+
+## 29. Recommended Project Structure
+
+```text
+Bioinformatics_Project/
+|
+|-- README.md
+|
+|-- data/
+|   |-- raw/
+|   |-- metadata/
+|   |-- reference/
+|   |-- processed/
+|
+|-- scripts/
+|
+|-- config/
+|
+|-- environment/
+|
+|-- results/
+|   |-- QC/
+|   |-- intermediate/
+|   |-- final/
+|   |-- figures/
+|
+|-- logs/
+|
+|-- reports/
+|
+|-- docs/
+|
+|-- .gitignore
+```
+
+This is a general template. Modify it according to the analysis and data-management requirements.
+
+## 30. Preserve Original Data
+
+Follow these principles:
+
+- Keep raw data unchanged.
+- Store processed data separately.
+- Avoid overwriting important outputs.
+- Record file provenance.
+- Document data transfers.
+- Generate checksums when appropriate.
+- Maintain backups using approved storage systems.
+
+## 31. Record Software Environments
+
+Useful records include:
+
+```bash
+conda env export > environment/environment.yml
+```
+
+For R:
+
+```r
+sessionInfo()
+```
+
+For Git:
+
+```bash
+git log --oneline
+```
+
+For software versions:
+
+```bash
+fastqc --version
+samtools --version
+```
+
+These records should be retained with the project.
+
+## 32. Use Version Control
+
+Git can track:
+
+- Scripts.
+- Documentation.
+- Configuration.
+- Workflow files.
+- Small text-based results where appropriate.
+
+Avoid committing:
+
+- Large raw sequencing files.
+- Large alignment files.
+- Sensitive participant data.
+- Credentials or passwords.
+- Restricted datasets.
+
+Use `.gitignore` and approved data storage practices.
+
+---
+
+# PART VIII — WORKFLOW AUTOMATION
+
+## 33. Why Automate Bioinformatics?
+
+A manual workflow may involve many repetitive commands.
+
+Automation helps:
+
+- Reduce repetitive work.
+- Standardise analysis.
+- Record execution.
+- Manage dependencies.
+- Identify failed steps.
+- Re-run selected stages.
+- Process multiple samples consistently.
+
+## 34. Common Workflow Managers
+
+| Tool | Main purpose |
+|---|---|
+| Bash | Shell scripting |
+| Snakemake | Rule-based workflow management |
+| Nextflow | Portable workflow execution |
+| Make | Dependency-based task automation |
+| Docker | Containerised software environments |
+| Apptainer | Container execution, commonly in HPC environments |
+
+## 35. Workflow Automation Principles
+
+A reliable workflow should:
+
+1. Define inputs.
+2. Define outputs.
+3. Specify dependencies.
+4. Record parameters.
+5. Use consistent software environments.
+6. Produce logs.
+7. Validate outputs.
+8. Support re-running failed steps.
+9. Avoid unnecessary recomputation.
+10. Document execution instructions.
+
+### Important consideration
+
+A workflow manager helps execute an analysis consistently.
+
+It does not independently establish that the statistical method or biological interpretation is correct.
+
+---
+
+# PART IX — COMMON BIOINFORMATICS ERRORS
+
+## 36. Errors During Data Preparation
+
+| Problem | Possible cause | Recommended check |
+|---|---|---|
+| File not found | Incorrect path | Check `pwd`, `ls` and file path |
+| Permission denied | File permissions | Inspect `ls -l` |
+| Corrupted FASTQ | Incomplete transfer or damaged file | Test compression and inspect structure |
+| Missing sample | Incorrect sample list | Compare metadata and input files |
+| Incorrect sample order | Metadata mismatch | Match sample identifiers |
+
+## 37. Errors During Analysis
+
+| Problem | Possible cause | Recommended check |
+|---|---|---|
+| Low mapping rate | Wrong reference or poor-quality reads | Check reference and QC |
+| High duplication | Library complexity or biological signal | Investigate assay context |
+| Empty count matrix | Incorrect feature or annotation settings | Check quantification |
+| DESeq2 count error | Non-integer or unsuitable input | Verify count type |
+| PCA separation by batch | Technical variation or confounding | Review metadata and design |
+| No significant genes | Low power or small effects | Inspect estimates and study design |
+| Poor clustering | Data quality or unsuitable parameters | Review preprocessing and structure |
+| Weak TSS enrichment | Library quality or processing issue | Inspect scATAC QC |
+| Few methylation calls | Low coverage or conversion problems | Review coverage and conversion |
+
+## 38. A Structured Troubleshooting Method
+
+When an error occurs:
+
+### Step 1: Identify the stage
+
+Determine which workflow stage failed.
+
+### Step 2: Read the complete error message
+
+Do not rely only on the final line.
+
+### Step 3: Check inputs
+
+Confirm file paths, formats, sample IDs and metadata.
+
+### Step 4: Check the environment
+
+Inspect software versions and dependencies.
+
+### Step 5: Check parameters
+
+Review the command or script.
+
+### Step 6: Reproduce the problem
+
+Use a small test where appropriate.
+
+### Step 7: Apply one correction at a time
+
+Avoid making several unrelated changes simultaneously.
+
+### Step 8: Validate the output
+
+Confirm that the result is technically correct and biologically plausible.
+
+### Step 9: Document the resolution
+
+Record the cause, correction and verification.
+
+---
+
+# PART X — INTERPRETATION AND SCIENTIFIC REPORTING
+
+## 39. Distinguish Results from Interpretation
+
+### Results
+
+Describe what the analysis produced.
+
+Example:
+
+```text
+The analysis identified a set of genes with adjusted
+p-values below the predefined threshold.
+```
+
+### Interpretation
+
+Explain what the result may mean biologically.
+
+Example:
+
+```text
+The expression pattern may indicate differences in
+the biological processes represented by these genes.
+Further validation is required to investigate their
+functional relevance.
+```
+
+The interpretation should not go beyond the evidence.
+
+## 40. Avoid Causal Claims from Association
+
+Examples of analyses that generally identify associations include:
+
+- Differential gene expression.
+- Gene co-expression networks.
+- Correlation analysis.
+- Motif enrichment.
+- Peak-to-gene linking.
+- Pathway enrichment.
+
+These methods can generate hypotheses.
+
+They do not automatically demonstrate:
+
+- Direct molecular interactions.
+- Causal regulation.
+- Protein activity.
+- Functional necessity.
+- Disease causation.
+
+Use independent experiments when causal claims are required.
+
+## 41. Functional Enrichment Interpretation
+
+Functional enrichment can help identify biological themes in a gene list.
+
+Common approaches include:
+
+- Gene Ontology enrichment.
+- KEGG pathway enrichment.
+- Reactome pathway enrichment.
+- Gene set enrichment analysis.
+
+Always report:
+
+- Gene list definition.
+- Background gene universe.
+- Organism.
+- Identifier system.
+- Database version or access date.
+- Statistical method.
+- Multiple-testing correction.
+
+An enriched pathway is not automatically activated or inhibited.
+
+Interpret enrichment in the context of the direction and biological meaning of the input genes.
+
+## 42. Report Limitations
+
+A good report should clearly state limitations.
+
+Examples:
+
+- Limited biological replicates.
+- Low sequencing depth.
+- Missing metadata.
+- Confounded experimental factors.
+- Incomplete annotation.
+- Limited cell-type resolution.
+- Low coverage.
+- Uncertain gene identifiers.
+- Computational assumptions.
+- Lack of independent validation.
+
+Limitations are part of scientific reporting, not evidence that the analysis has failed.
+
+---
+
+# PART XI — CHOOSING THE NEXT ANALYSIS
+
+## 43. Combining Different Data Types
+
+Some research questions require multiple complementary datasets.
+
+Examples:
+
+| Data combination | Possible purpose |
+|---|---|
+| Bulk RNA-seq + DNA methylation | Investigate relationships between methylation and gene expression |
+| scRNA-seq + scATAC-seq | Compare cellular expression and chromatin accessibility |
+| RNA-seq + WGCNA | Identify expression modules and candidate hub genes |
+| RNA-seq + alternative splicing | Study gene expression and transcript processing |
+| WES + RNA-seq | Compare genetic variants with transcriptional evidence |
+| scRNA-seq + bulk RNA-seq | Compare cell-resolved and population-level expression patterns |
+
+## 44. Multi-omics Interpretation
+
+When combining datasets:
+
+1. Confirm that samples are biologically comparable.
+2. Confirm compatible genome references.
+3. Match sample identifiers carefully.
+4. Check whether the datasets were generated from the same samples.
+5. Identify differences in measurement technology.
+6. Choose a suitable integration method.
+7. Account for batch effects.
+8. Avoid treating correlation as causation.
+9. Validate candidate relationships independently.
+
+### Important distinction
+
+Integrating different omics datasets does not mean that all measurements represent the same biological quantity.
+
+For example:
+
+- RNA abundance measures transcript levels.
+- ATAC-seq measures chromatin accessibility.
+- DNA methylation assays measure methylation.
+- WES identifies genomic variation.
+
+These measurements are complementary, not interchangeable.
+
+---
+
+# PART XII — A COMPLETE PROJECT PLANNING TEMPLATE
+
+## 45. Before Starting an Analysis
+
+Use the following planning checklist.
+
+### Research question
+
+- [ ] Research question clearly defined.
+- [ ] Biological objective documented.
+- [ ] Appropriate data type identified.
+- [ ] Analysis method selected.
+
+### Experimental design
+
+- [ ] Biological groups identified.
+- [ ] Biological replicates recorded.
+- [ ] Technical replicates identified.
+- [ ] Relevant covariates documented.
+- [ ] Potential confounding evaluated.
+
+### Data
+
+- [ ] Raw data located.
+- [ ] File formats confirmed.
+- [ ] Sample metadata available.
+- [ ] Sample identifiers checked.
+- [ ] Data access permissions confirmed.
+
+### References
+
+- [ ] Organism identified.
+- [ ] Genome assembly selected.
+- [ ] Annotation source selected.
+- [ ] Reference versions recorded.
+
+### Computational environment
+
+- [ ] Linux environment available.
+- [ ] Required software installed.
+- [ ] Software versions recorded.
+- [ ] R or Python environment prepared.
+- [ ] Workflow dependencies checked.
+
+## 46. During the Analysis
+
+### Quality control
+
+- [ ] Raw data QC completed.
+- [ ] QC reports inspected.
+- [ ] Preprocessing decisions documented.
+- [ ] Intermediate data validated.
+
+### Analysis
+
+- [ ] Correct workflow executed.
+- [ ] Parameters recorded.
+- [ ] Sample matching verified.
+- [ ] Statistical design checked.
+- [ ] Appropriate methods applied.
+
+### Reproducibility
+
+- [ ] Scripts saved.
+- [ ] Logs retained.
+- [ ] Environment recorded.
+- [ ] Git changes tracked.
+- [ ] Important decisions documented.
+
+## 47. At the End of the Analysis
+
+### Results
+
+- [ ] Complete result tables saved.
+- [ ] Figures generated.
+- [ ] Figure legends prepared.
+- [ ] Statistical results checked.
+- [ ] Biological interpretation completed.
+
+### Reporting
+
+- [ ] Methods documented.
+- [ ] Software versions reported.
+- [ ] Reference resources reported.
+- [ ] Limitations included.
+- [ ] Relevant documentation cited.
+
+### Handover
+
+- [ ] README updated.
+- [ ] Project structure organised.
+- [ ] Inputs and outputs identified.
+- [ ] Environment files included.
+- [ ] Reproduction instructions tested.
+- [ ] Data-sharing requirements checked.
+
+---
+
+# PART XIII — PRACTICAL INTEGRATED EXERCISE
+
+## 48. Exercise: Plan a Complete RNA-seq Project
+
+### Scenario
+
+A research group wants to investigate gene expression differences between two experimental conditions.
+
+The group has paired-end RNA-seq data from independent biological samples.
+
+Your task is to prepare an analysis plan.
+
+### Task 1: Define the research question
+
+Write one sentence describing the biological question.
+
+### Task 2: Identify the experimental design
+
+Record:
+
+- Number of biological samples.
+- Experimental groups.
+- Biological replicates.
+- Relevant covariates.
+- Potential batch effects.
+
+### Task 3: Organise the project
+
+Create:
+
+```text
+RNAseq_Project/
+|
+|-- data/
+|-- scripts/
+|-- config/
+|-- results/
+|-- logs/
+|-- reports/
+|-- environment/
+|-- README.md
+```
+
+### Task 4: Prepare metadata
+
+Create a TSV file with:
+
+- Sample_ID.
+- Condition.
+- Replicate.
+- Batch, if relevant.
+
+### Task 5: Select the workflow
+
+Plan:
+
+1. FastQC.
+2. MultiQC.
+3. Read preprocessing, if needed.
+4. STAR or another suitable alignment method.
+5. Gene-level quantification.
+6. Count matrix validation.
+7. DESeq2 or another suitable statistical method.
+8. Functional enrichment.
+9. Visualisation.
+
+### Task 6: Identify QC checkpoints
+
+Specify which metrics you will inspect at each stage.
+
+### Task 7: Plan statistical analysis
+
+Define:
+
+- Main comparison.
+- Statistical design.
+- Relevant covariates.
+- Multiple-testing correction.
+- Reporting criteria.
+
+### Task 8: Plan reproducibility
+
+Record:
+
+- Software versions.
+- Reference genome.
+- Annotation release.
+- Parameters.
+- Scripts.
+- Environment files.
+
+### Task 9: Plan reporting
+
+Prepare a list of:
+
+- Tables.
+- Figures.
+- Methods information.
+- QC summaries.
+- Limitations.
+
+### Task 10: Prepare a handover
+
+Write a README explaining how another researcher could understand and reproduce the analysis.
+
+This exercise is a workflow-planning exercise. Do not invent biological results or claim that an analysis has been completed.
+
+---
+
+# PART XIV — FINAL REFERENCE SUMMARY
+
+## 49. Essential Principles of Bioinformatics
+
+| Principle | What it means |
+|---|---|
+| Start with the question | Choose the method based on the biological objective |
+| Understand the data | Know the assay and file formats |
+| Respect experimental design | Biological replication and confounding matter |
+| Check quality | Validate data at every major stage |
+| Use appropriate references | Match genome and annotation versions |
+| Record parameters | Preserve commands and settings |
+| Use reproducible environments | Record software dependencies |
+| Automate carefully | Make workflows consistent and traceable |
+| Interpret statistically | Consider effect sizes and uncertainty |
+| Interpret biologically | Do not overstate computational findings |
+| Validate independently | Distinguish predictions from demonstrated biology |
+| Document everything important | Make the analysis understandable to others |
+
+## 50. Final Takeaways
+
+A reliable bioinformatics analysis requires more than selecting a tool and running a command.
+
+It requires a connected understanding of:
+
+- Biology.
+- Experimental design.
+- Sequencing technology.
+- Data formats.
+- Linux and programming.
+- Statistical analysis.
+- Quality control.
+- Visualisation.
+- Reproducibility.
+- Scientific interpretation.
+
+The most important skill is knowing why a method is being used, what information it produces and what conclusions can reasonably be drawn from its results.
+
+**The goal of bioinformatics is not simply to generate computational outputs. It is to produce reliable, reproducible and biologically meaningful evidence.**
+
+---
+
+## 51. Further Documentation
+
+### Sequencing and data resources
+
+- NCBI Sequence Read Archive: https://www.ncbi.nlm.nih.gov/sra
+- European Nucleotide Archive: https://www.ebi.ac.uk/ena
+- Ensembl: https://www.ensembl.org/
+- UCSC Genome Browser: https://genome.ucsc.edu/
+
+### Analysis software
+
+- Bioconductor: https://www.bioconductor.org/
+- DESeq2: https://bioconductor.org/packages/DESeq2/
+- Seurat: https://satijalab.org/seurat/
+- Scanpy: https://scanpy.readthedocs.io/
+- WGCNA: https://horvath.genetics.ucla.edu/html/CoexpressionNetwork/Rpackages/WGCNA/
+
+### Workflow and reproducibility
+
+- Snakemake: https://snakemake.readthedocs.io/
+- Nextflow: https://www.nextflow.io/docs/latest/
+- Conda: https://docs.conda.io/
+- Git: https://git-scm.com/doc
+- Quarto: https://quarto.org/docs/
+
+### Data management
+
+- FAIR principles: https://www.go-fair.org/fair-principles/
+- NCBI: https://www.ncbi.nlm.nih.gov/
+- European Bioinformatics Institute: https://www.ebi.ac.uk/
